@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { decodificaCodiceFiscale, generaVariantiOmocodiche } from '../../utils/codiceFiscaleDecoder'
 import './DecodificaCodiceFiscale.css'
 
@@ -26,9 +27,18 @@ function CodiceEvidenziato({ codice, posizioni }) {
     )
 }
 
+const RISULTATO_VUOTO = { valido: null, errore: null, dati: null }
+
+const pulisciCodice = (testo) => testo.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 16)
+
+// Mentre si digita (meno di 16 caratteri) non si mostra ancora l'errore di lunghezza
+const analizza = (codice) => (codice.length < 16 ? RISULTATO_VUOTO : decodificaCodiceFiscale(codice))
+
 function DecodificaCodiceFiscale() {
-    const [cfInput, setCfInput] = useState('')
-    const [risultato, setRisultato] = useState({ valido: null, errore: null, dati: null })
+    // Un codice può arrivare dallo storico del calcolo (?cf=...)
+    const [searchParams, setSearchParams] = useSearchParams()
+    const [cfInput, setCfInput] = useState(() => pulisciCodice(searchParams.get('cf') || ''))
+    const [risultato, setRisultato] = useState(() => analizza(pulisciCodice(searchParams.get('cf') || '')))
     const [showCopyNotification, setShowCopyNotification] = useState(false)
 
     const copyToClipboard = (text) => {
@@ -37,18 +47,15 @@ function DecodificaCodiceFiscale() {
         setTimeout(() => setShowCopyNotification(false), 2000)
     }
 
-    const handleInputChange = (e) => {
-        const value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 16)
-        setCfInput(value)
+    // Toglie il codice dall'indirizzo: modificando il campo l'URL non resterebbe allineato
+    useEffect(() => {
+        if (searchParams.has('cf')) setSearchParams({}, { replace: true })
+    }, [searchParams, setSearchParams])
 
-        if (value.length === 0) {
-            setRisultato({ valido: null, errore: null, dati: null })
-        } else if (value.length < 16) {
-            // Mentre si digita non si mostra ancora l'errore di lunghezza
-            setRisultato({ valido: null, errore: null, dati: null })
-        } else {
-            setRisultato(decodificaCodiceFiscale(value))
-        }
+    const handleInputChange = (e) => {
+        const value = pulisciCodice(e.target.value)
+        setCfInput(value)
+        setRisultato(analizza(value))
     }
 
     const { valido, errore, dati } = risultato

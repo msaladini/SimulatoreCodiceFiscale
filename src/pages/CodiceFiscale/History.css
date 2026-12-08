@@ -139,6 +139,7 @@
 
 .btn-edit,
 .btn-copy,
+.btn-omocodia,
 .btn-delete {
   width: 34px;
   height: 34px;
@@ -183,6 +184,26 @@
 }
 
 .btn-copy:active {
+  transform: scale(0.95);
+}
+
+.btn-omocodia {
+  color: #4f46e5;
+  border: 1px solid #e0e7ff;
+}
+
+.btn-omocodia .material-symbols-outlined {
+  font-size: 1.1rem;
+}
+
+.btn-omocodia:hover {
+  background-color: #f8fafc;
+  border-color: #c7d2fe;
+  transform: translateY(-2px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.btn-omocodia:active {
   transform: scale(0.95);
 }
 

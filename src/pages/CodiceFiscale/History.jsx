@@ -1,10 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import './History.css';
 
 export default function History({ calculations, onEdit }) {
     const [history, setHistory] = useState([]);
     const [showCopyNotification, setShowCopyNotification] = useState(false);
     const isFirstRender = useRef(true);
+    const navigate = useNavigate();
 
     useEffect(() => {
         // Al primo render: carica da localStorage
@@ -147,6 +149,14 @@ export default function History({ calculations, onEdit }) {
                                                 title="Copia codice fiscale"
                                             >
                                                 📋
+                                            </button>
+                                            <button
+                                                className="btn-omocodia"
+                                                onClick={() => navigate(`/decodifica-codice-fiscale?cf=${item.codiceFiscale}`)}
+                                                title="Varianti omocodiche"
+                                                aria-label="Varianti omocodiche"
+                                            >
+                                                <span className="material-symbols-outlined" aria-hidden="true">manage_search</span>
                                             </button>
                                             <button
                                                 className="btn-delete"
