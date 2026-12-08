@@ -1,9 +1,9 @@
 import { lazy, Suspense } from 'react'
 import { Routes, Route, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar/Navbar'
+import Home from './pages/Home'
 import './App.css'
 
-const Home = lazy(() => import('./pages/Home'))
 const CodiceFiscale = lazy(() => import('./pages/CodiceFiscale'))
 const DecodificaCodiceFiscale = lazy(() => import('./pages/DecodificaCodiceFiscale'))
 const SimulazioneIban = lazy(() => import('./pages/SimulazioneIban'))
