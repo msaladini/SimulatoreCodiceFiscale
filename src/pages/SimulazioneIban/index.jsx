@@ -203,7 +203,7 @@ function SimulazioneIban() {
                 <div className="main-card-footer">
                     <div className="info-badge">
                         <span className="material-symbols-outlined">verified</span>
-                        Swift Release 101 (Dicembre 2025)
+                        Swift Release 103 (Settembre 2026)
                     </div>
                 </div>
             </div>

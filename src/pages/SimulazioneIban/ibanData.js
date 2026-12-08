@@ -1,4 +1,5 @@
-// This file is auto-generated from the official SWIFT IBAN Registry Release 101.
+// This file is auto-generated from the official SWIFT IBAN Registry Release 101,
+// updated by hand to Release 103 (Sep 2026): Brazil bank code 8!c and account type 1!c.
 
 export const IBAN_COUNTRIES = [
     {
@@ -94,8 +95,8 @@ export const IBAN_COUNTRIES = [
         name: 'Brazil',
         sepa: false,
         length: 29,
-        structure: 'BR2!n8!n5!n10!n1!a1!c',
-        bbanStructure: '8!n5!n10!n1!a1!c'
+        structure: 'BR2!n8!c5!n10!n1!c1!c',
+        bbanStructure: '8!c5!n10!n1!c1!c'
     },
     {
         code: 'BY',

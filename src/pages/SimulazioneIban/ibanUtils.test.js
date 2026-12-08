@@ -47,5 +47,15 @@ describe('ibanUtils', () => {
                 expect(iban.substring(0, 2)).toBe(code);
             });
         });
+
+        it('should follow the Brazilian format of SWIFT IBAN Registry Release 103', () => {
+            // BR2!n8!c5!n10!n1!c1!c: codice banca e tipo di conto alfanumerici
+            const formatoBR = /^BR\d{2}[0-9A-Z]{8}\d{5}\d{10}[0-9A-Z][0-9A-Z]$/;
+            for (let i = 0; i < 50; i++) {
+                const iban = generateIban('BR');
+                expect(iban).toMatch(formatoBR);
+                expect(validateIban(iban).isValid).toBe(true);
+            }
+        });
     });
 });
