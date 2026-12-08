@@ -128,7 +128,7 @@
     font-family: inherit;
     font-size: var(--fs-base);
     border-radius: 0.75rem;
-    border: 2px solid #e2e8f0;
+    border: 2px solid var(--input-border);
     outline: none;
     transition: all 0.2s;
     background: #ffffff;
@@ -148,7 +148,7 @@
     font-family: inherit !important;
     font-size: var(--fs-base) !important;
     border-radius: 0.75rem !important;
-    border: 2px solid #e2e8f0 !important;
+    border: 2px solid var(--input-border) !important;
     outline: none !important;
     transition: all 0.2s !important;
     background: #ffffff !important;

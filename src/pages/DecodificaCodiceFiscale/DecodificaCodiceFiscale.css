@@ -42,7 +42,7 @@
     font-family: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, 'Courier New', monospace;
     font-size: var(--fs-md);
     border-radius: 0.75rem;
-    border: 2px solid #e2e8f0;
+    border: 2px solid var(--input-border);
     outline: none;
     transition: all 0.2s;
     background: #ffffff;
