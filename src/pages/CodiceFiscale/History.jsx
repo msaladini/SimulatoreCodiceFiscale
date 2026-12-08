@@ -123,12 +123,16 @@ export default function History({ calculations, onEdit }) {
                             {history.map(item => (
                                 <tr key={item.id}>
                                     <td className="code-cell" data-label="Codice fiscale">
-                                        <code
+                                        <button
+                                            type="button"
+                                            className="code-copy"
                                             onClick={() => handleCopyToClipboard(item.codiceFiscale)}
-                                            title="Clicca per copiare"
+                                            title="Copia codice fiscale"
+                                            aria-label={`Copia il codice fiscale ${item.codiceFiscale}`}
                                         >
-                                            {item.codiceFiscale}
-                                        </code>
+                                            <code>{item.codiceFiscale}</code>
+                                            <span className="material-symbols-outlined" aria-hidden="true">content_copy</span>
+                                        </button>
                                     </td>
                                     <td data-label="Cognome">{item.cognome}</td>
                                     <td data-label="Nome">{item.nome}</td>
@@ -136,35 +140,35 @@ export default function History({ calculations, onEdit }) {
                                     <td className="age-cell" data-label="Età">{calculateAge(item.dataNascita)}</td>
                                     <td className="actions-cell" data-label="Azioni">
                                         <div className="actions-wrapper">
-                                            <button
-                                                className="btn-edit"
-                                                onClick={() => handleEdit(item)}
-                                                title="Modifica"
-                                            >
-                                                ✎
-                                            </button>
-                                            <button
-                                                className="btn-copy"
-                                                onClick={() => handleCopyToClipboard(item.codiceFiscale)}
-                                                title="Copia codice fiscale"
-                                            >
-                                                📋
-                                            </button>
-                                            <button
-                                                className="btn-omocodia"
-                                                onClick={() => navigate(`/decodifica-codice-fiscale?cf=${item.codiceFiscale}`)}
-                                                title="Varianti omocodiche"
-                                                aria-label="Varianti omocodiche"
-                                            >
-                                                <span className="material-symbols-outlined" aria-hidden="true">manage_search</span>
-                                            </button>
-                                            <button
-                                                className="btn-delete"
-                                                onClick={() => handleDelete(item.id)}
-                                                title="Elimina"
-                                            >
-                                                ✕
-                                            </button>
+                                            <div className="actions-group">
+                                                <button
+                                                    type="button"
+                                                    className="action-btn"
+                                                    onClick={() => handleEdit(item)}
+                                                    title="Modifica"
+                                                    aria-label="Modifica"
+                                                >
+                                                    <span className="material-symbols-outlined" aria-hidden="true">edit</span>
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    className="action-btn"
+                                                    onClick={() => navigate(`/decodifica-codice-fiscale?cf=${item.codiceFiscale}`)}
+                                                    title="Varianti omocodiche"
+                                                    aria-label="Varianti omocodiche"
+                                                >
+                                                    <span className="material-symbols-outlined" aria-hidden="true">manage_search</span>
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    className="action-btn action-btn-delete"
+                                                    onClick={() => handleDelete(item.id)}
+                                                    title="Elimina"
+                                                    aria-label="Elimina"
+                                                >
+                                                    <span className="material-symbols-outlined" aria-hidden="true">delete</span>
+                                                </button>
+                                            </div>
                                         </div>
                                     </td>
                                 </tr>
