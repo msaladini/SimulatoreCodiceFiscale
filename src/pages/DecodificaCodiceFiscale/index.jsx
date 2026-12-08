@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { decodificaCodiceFiscale } from '../../utils/codiceFiscaleDecoder'
+import { decodificaCodiceFiscale, generaVariantiOmocodiche } from '../../utils/codiceFiscaleDecoder'
 import './DecodificaCodiceFiscale.css'
 
 function Suggerimenti({ elenco }) {
@@ -9,6 +9,19 @@ function Suggerimenti({ elenco }) {
     return (
         <span className="dec-hint">
             Es. <strong>{elenco.join(', ')}</strong>
+        </span>
+    )
+}
+
+// Codice con i caratteri sostituiti dall'omocodia evidenziati
+function CodiceEvidenziato({ codice, posizioni }) {
+    return (
+        <span className="dec-variant-code">
+            {codice.split('').map((c, i) => (
+                posizioni.includes(i)
+                    ? <mark key={i} className="dec-variant-sub">{c}</mark>
+                    : <span key={i}>{c}</span>
+            ))}
         </span>
     )
 }
@@ -39,6 +52,7 @@ function DecodificaCodiceFiscale() {
     }
 
     const { valido, errore, dati } = risultato
+    const varianti = valido === true ? generaVariantiOmocodiche(cfInput) : []
     const statoInput = valido === true ? 'valid' : valido === false ? 'invalid' : ''
 
     return (
@@ -87,6 +101,34 @@ function DecodificaCodiceFiscale() {
                     </div>
                     {errore && <p className="error-message">{errore}</p>}
                 </div>
+
+                {varianti.length > 0 && (
+                    <section className="dec-variants animate-in" aria-labelledby="dec-variants-title">
+                        <h3 id="dec-variants-title">Varianti omocodiche</h3>
+                        <p className="dec-hint">
+                            Codici validi della stessa persona: a ogni livello un'altra cifra, da destra, diventa una lettera. Clicca per copiare.
+                        </p>
+                        <ul className="dec-variant-list">
+                            {varianti.map(v => (
+                                <li key={v.livello}>
+                                    <button
+                                        type="button"
+                                        className={`dec-variant-row ${v.codice === cfInput ? 'current' : ''}`}
+                                        onClick={() => copyToClipboard(v.codice)}
+                                        title="Copia negli appunti"
+                                        aria-label={`Copia ${v.livello === 0 ? 'il codice originale' : `la variante di livello ${v.livello}`}: ${v.codice}`}
+                                    >
+                                        <span className="dec-variant-level">
+                                            {v.livello === 0 ? 'Orig.' : `Liv. ${v.livello}`}
+                                        </span>
+                                        <CodiceEvidenziato codice={v.codice} posizioni={v.posizioni} />
+                                        <span className="material-symbols-outlined dec-variant-copy" aria-hidden="true">content_copy</span>
+                                    </button>
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                )}
             </div>
 
             <div className="dec-info-card">

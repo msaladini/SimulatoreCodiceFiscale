@@ -29,6 +29,28 @@ export function rimuoviOmocodia(cf) {
     return chars.join('');
 }
 
+/**
+ * Calcola le varianti omocodiche ufficiali di un codice fiscale valido.
+ * Al livello N le N cifre più a destra (tra quelle sostituibili) diventano
+ * lettere (0→L … 9→V) e il carattere di controllo viene ricalcolato.
+ *
+ * @param {string} cf - Codice fiscale valido di 16 caratteri, anche già omocodico
+ * @returns {{ livello: number, codice: string, posizioni: number[] }[]}
+ *   Livelli da 0 (codice originale) a 7; `posizioni` sono gli indici dei caratteri sostituiti
+ */
+export function generaVariantiOmocodiche(cf) {
+    const base = rimuoviOmocodia(cf.toUpperCase()).substring(0, 15);
+    const daDestra = [...POSIZIONI_OMOCODIA].reverse();
+
+    return Array.from({ length: POSIZIONI_OMOCODIA.length + 1 }, (_, livello) => {
+        const posizioni = daDestra.slice(0, livello);
+        const chars = base.split('');
+        for (const pos of posizioni) chars[pos] = LETTERE_OMOCODIA[Number(chars[pos])];
+        const primi15 = chars.join('');
+        return { livello, codice: primi15 + getCheckChar(primi15), posizioni: posizioni.sort((a, b) => a - b) };
+    });
+}
+
 function suggerisci(elenco, codice, calcolaCodice) {
     const visti = new Set();
     const risultati = [];

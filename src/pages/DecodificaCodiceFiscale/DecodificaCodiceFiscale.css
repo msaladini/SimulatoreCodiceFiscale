@@ -107,3 +107,89 @@
     font-size: 1.1rem;
     flex-shrink: 0;
 }
+
+/* Varianti omocodiche: griglia compatta a due colonne, ogni riga copia il proprio codice */
+.dec-variants {
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.dec-variants h3 {
+    margin: 0 0 0.25rem;
+    font-size: var(--fs-md);
+    color: var(--text-color);
+}
+
+.dec-variant-list {
+    list-style: none;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem;
+}
+
+.dec-variant-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 0.6rem;
+    border-radius: 0.6rem;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: var(--text-color);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+}
+
+.dec-variant-row:hover {
+    background: #f8fafc;
+    border-color: var(--input-border);
+}
+
+.dec-variant-row.current {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+}
+
+.dec-variant-level {
+    flex: 0 0 2.6rem;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--text-light);
+}
+
+.dec-variant-code {
+    flex: 1;
+    min-width: 0;
+    font-family: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, 'Courier New', monospace;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+}
+
+.dec-variant-sub {
+    background: none;
+    color: var(--primary-color);
+    font-weight: 800;
+}
+
+.dec-variant-copy {
+    font-size: 1rem;
+    color: var(--text-light);
+}
+
+.dec-variant-row:hover .dec-variant-copy {
+    color: var(--primary-color);
+}
+
+@media (max-width: 480px) {
+    .dec-variant-list {
+        grid-template-columns: 1fr;
+    }
+}

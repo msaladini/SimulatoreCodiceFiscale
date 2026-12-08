@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { decodificaCodiceFiscale, rimuoviOmocodia } from './codiceFiscaleDecoder';
+import { decodificaCodiceFiscale, rimuoviOmocodia, generaVariantiOmocodiche } from './codiceFiscaleDecoder';
 import { calcolaCodiceFiscale, getCheckChar } from './codiceFiscaleCalculator';
 
 const OGGI = new Date(2026, 11, 8); // 8 dicembre 2026
@@ -108,5 +108,40 @@ describe('decodificaCodiceFiscale', () => {
 
         expect(valido).toBe(false);
         expect(errore).toMatch(/non esiste/);
+    });
+});
+
+describe('generaVariantiOmocodiche', () => {
+    const cf = calcolaCodiceFiscale({ cognome: 'Rossi', nome: 'Mario', dataNascita: new Date(1985, 11, 10), sesso: 'M', codicePaese: 'H501' });
+    const varianti = generaVariantiOmocodiche(cf);
+
+    it('restituisce il codice originale e le sue 7 varianti', () => {
+        expect(varianti).toHaveLength(8);
+        expect(varianti.map(v => v.livello)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+        expect(varianti[0].codice).toBe(cf);
+        expect(varianti[0].posizioni).toEqual([]);
+    });
+
+    it('sostituisce le cifre partendo da destra, una in più per livello', () => {
+        expect(varianti[1].posizioni).toEqual([14]);
+        expect(varianti[3].posizioni).toEqual([12, 13, 14]);
+        expect(varianti[7].posizioni).toEqual([6, 7, 9, 10, 12, 13, 14]);
+        // Livello 7: nessuna cifra rimasta
+        expect(varianti[7].codice).not.toMatch(/\d/);
+    });
+
+    it('produce codici validi che si decodificano negli stessi dati', () => {
+        const originale = decodificaCodiceFiscale(cf, OGGI).dati;
+        for (const { livello, codice } of varianti.slice(1)) {
+            const { valido, dati } = decodificaCodiceFiscale(codice, OGGI);
+            expect(valido, `livello ${livello}`).toBe(true);
+            expect(dati.omocodico).toBe(true);
+            expect(dati.dataNascita).toBe(originale.dataNascita);
+            expect(dati.luogo.codice).toBe(originale.luogo.codice);
+        }
+    });
+
+    it('parte dal codice originale anche se riceve una variante', () => {
+        expect(generaVariantiOmocodiche(varianti[4].codice)).toEqual(varianti);
     });
 });
