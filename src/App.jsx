@@ -31,14 +31,17 @@ function App() {
       <main className="app-main">
         <div className="main-content">
           <Suspense fallback={<div className="page-loading">Caricamento...</div>}>
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/calcolo-codice-fiscale" element={<CodiceFiscale />} />
-              <Route path="/decodifica-codice-fiscale" element={<DecodificaCodiceFiscale />} />
-              <Route path="/iban" element={<SimulazioneIban />} />
-              <Route path="/partita-iva" element={<SimulazionePartitaIva />} />
-              <Route path="*" element={<Home />} />
-            </Routes>
+            {/* key: rimonta il contenitore a ogni cambio pagina, così la dissolvenza riparte */}
+            <div key={pathname} className="page-enter">
+              <Routes>
+                <Route path="/" element={<Home />} />
+                <Route path="/calcolo-codice-fiscale" element={<CodiceFiscale />} />
+                <Route path="/decodifica-codice-fiscale" element={<DecodificaCodiceFiscale />} />
+                <Route path="/iban" element={<SimulazioneIban />} />
+                <Route path="/partita-iva" element={<SimulazionePartitaIva />} />
+                <Route path="*" element={<Home />} />
+              </Routes>
+            </div>
           </Suspense>
         </div>
       </main>

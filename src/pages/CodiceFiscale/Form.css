@@ -425,7 +425,7 @@
   padding: 1rem;
   z-index: 100;
   margin-top: 5px;
-  animation: fadeIn 0.2s ease-out;
+  animation: popover-fade-in 0.2s ease-out;
 }
 
 @media (max-width: 480px) {
@@ -437,9 +437,10 @@
     right: auto;
     width: 90%;
     margin-top: 0;
+    animation-name: popover-fade-in-mobile;
   }
 
-  @keyframes fadeIn {
+  @keyframes popover-fade-in-mobile {
     from {
       opacity: 0;
       transform: translate(-50%, -45%);
@@ -452,7 +453,7 @@
   }
 }
 
-@keyframes fadeIn {
+@keyframes popover-fade-in {
   from {
     opacity: 0;
     transform: translateY(-10px);
