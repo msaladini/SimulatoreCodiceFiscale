@@ -1,0 +1,200 @@
+/*
+ * Componenti comuni a più pagine.
+ * Le classi qui sotto vanno definite SOLO in questo file: i CSS delle pagine
+ * vengono caricati quando si apre la pagina e, se ridefinissero queste classi,
+ * cambierebbero l'aspetto delle altre pagine a seconda dell'ordine di visita.
+ * Nei CSS delle pagine usare classi con il prefisso della pagina (cf-, iban-, piva-, dec-).
+ */
+
+/* Intestazione delle schede */
+.header-icon {
+    font-size: 2rem;
+    color: var(--primary-color);
+    background: rgba(37, 99, 235, 0.1);
+    padding: 0.75rem;
+    border-radius: 1rem;
+}
+
+.header-text h2 {
+    margin: 0;
+    font-size: var(--fs-lg);
+    color: var(--text-color);
+}
+
+.header-text p {
+    margin: 0.5rem 0 0;
+    color: var(--text-light);
+    line-height: 1.5;
+}
+
+/* Messaggi */
+.error-message {
+    color: #ef4444;
+    font-size: var(--fs-sm);
+    margin-top: 0.5rem;
+    font-weight: 500;
+}
+
+.copy-notification {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--text-color);
+    color: white;
+    padding: 0.8rem 1.5rem;
+    border-radius: 3rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    z-index: 1000;
+    animation: copy-notification-in 0.3s ease-out;
+}
+
+@keyframes copy-notification-in {
+    from {
+        transform: translate(-50%, 100%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translate(-50%, 0);
+        opacity: 1;
+    }
+}
+
+/* Campo con etichetta, pulsante "Copia" e icona di stato (IBAN, Partita IVA, Decodifica) */
+.input-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.input-header-row label {
+    margin-bottom: 0;
+}
+
+.input-with-status {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.status-icon {
+    position: absolute;
+    right: 1rem;
+    font-size: 1.5rem;
+    pointer-events: none;
+}
+
+.copy-label-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: #e0e7ff;
+    color: var(--primary-color);
+    border: none;
+    padding: 0.3rem 0.6rem;
+    border-radius: 0.5rem;
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.copy-label-btn:hover {
+    background: #c7d2fe;
+    transform: translateY(-1px);
+}
+
+.label-icon {
+    font-size: 1rem;
+}
+
+/* Piede della scheda principale */
+.main-card-footer {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.info-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: #f1f5f9;
+    padding: 0.6rem 1.2rem;
+    border-radius: 2rem;
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    color: #475569;
+}
+
+/* Pannello dei dettagli */
+.details-vertical {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.info-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem 1rem;
+    color: #94a3b8;
+    gap: 1rem;
+}
+
+.info-placeholder span {
+    font-size: 3rem;
+    opacity: 0.5;
+}
+
+.detail-item {
+    background: #f8fafc;
+    padding: 0.8rem 1rem;
+    border-radius: 0.75rem;
+    border: 1px solid #f1f5f9;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+.detail-label {
+    display: block;
+    font-size: var(--fs-sm);
+    color: var(--text-light);
+    font-weight: 600;
+}
+
+.detail-value {
+    display: block;
+    font-weight: 600;
+    color: var(--text-color);
+    font-size: var(--fs-base);
+    font-family: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, 'Courier New', monospace;
+}
+
+.animate-in {
+    animation: details-fade-in 0.4s ease-out;
+}
+
+@keyframes details-fade-in {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

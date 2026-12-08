@@ -16,7 +16,7 @@
 .history-header h2 {
   margin: 0;
   color: #333;
-  font-size: 1.5rem;
+  font-size: var(--fs-lg);
 }
 
 .btn-clear {
@@ -25,7 +25,7 @@
   justify-content: center;
   gap: 0.4rem;
   padding: 0.5rem 1rem;
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   border-radius: 0.75rem;
   border: none;
@@ -59,7 +59,7 @@
 }
 
 .text-small {
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   color: #bbb;
 }
 
@@ -72,7 +72,7 @@
 .history-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
 }
 
 .history-table thead {
@@ -107,7 +107,7 @@
   padding: 0.25rem 0.5rem;
   border-radius: 3px;
   font-family: 'Courier New', monospace;
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   color: #667eea;
   cursor: pointer;
@@ -202,37 +202,9 @@
   transform: scale(0.95);
 }
 
-.copy-notification {
-  position: fixed;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  background-color: #10b981;
-  color: white;
-  padding: 1rem 2rem;
-  border-radius: 4px;
-  text-align: center;
-  font-weight: 500;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  z-index: 1000;
-  animation: slideInUp 0.3s ease-out;
-}
-
-@keyframes slideInUp {
-  from {
-    opacity: 0;
-    transform: translateX(-50%) translateY(20px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
-}
-
 @media (max-width: 1024px) {
   .history-table {
-    font-size: 0.8rem;
+    font-size: var(--fs-xs);
   }
 
   .history-table th,
@@ -258,7 +230,7 @@
   }
 
   .history-table {
-    font-size: 0.7rem;
+    font-size: var(--fs-xs);
   }
 
   .history-table th,
@@ -267,7 +239,7 @@
   }
 
   .code-cell code {
-    font-size: 0.7rem;
+    font-size: var(--fs-xs);
   }
 }
 

@@ -56,14 +56,14 @@
 }
 
 .tool-label {
-    font-size: 1.5rem;
+    font-size: var(--fs-lg);
     font-weight: 600;
     margin-bottom: 0.5rem;
     color: var(--text-color);
 }
 
 .tool-description {
-    font-size: 1rem;
+    font-size: var(--fs-base);
     color: var(--text-light);
     margin: 0;
     line-height: 1.4;

@@ -27,26 +27,6 @@
     margin-bottom: 1.5rem;
 }
 
-.header-icon {
-    font-size: 2rem;
-    color: var(--primary-color, #2563eb);
-    background: rgba(37, 99, 235, 0.1);
-    padding: 0.75rem;
-    border-radius: 1rem;
-}
-
-.header-text h2 {
-    margin: 0;
-    font-size: 1.4rem;
-    color: var(--text-main, #1e293b);
-}
-
-.header-text p {
-    margin: 0.5rem 0 0;
-    color: var(--text-muted, #64748b);
-    line-height: 1.5;
-}
-
 .cf-controls {
     display: flex;
     flex-direction: column;
@@ -59,13 +39,13 @@
     align-items: center;
     justify-content: center;
     gap: 0.75rem;
-    padding: 0.75rem 1rem;
+    padding: 0.85rem 1rem;
     border: none;
     border-radius: 0.75rem;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.2s;
-    font-size: 0.95rem;
+    font-size: var(--fs-base);
 }
 
 .cf-btn.primary {
@@ -137,7 +117,7 @@
 .form-group label {
     font-weight: 600;
     color: var(--text-main, #1e293b);
-    font-size: 0.85rem;
+    font-size: var(--fs-sm);
     margin: 0;
 }
 
@@ -146,7 +126,7 @@
     width: 100%;
     padding: 0.75rem;
     font-family: inherit;
-    font-size: 1rem;
+    font-size: var(--fs-base);
     border-radius: 0.75rem;
     border: 2px solid #e2e8f0;
     outline: none;
@@ -166,7 +146,7 @@
     width: 100%;
     padding: 0.75rem !important;
     font-family: inherit !important;
-    font-size: 1rem !important;
+    font-size: var(--fs-base) !important;
     border-radius: 0.75rem !important;
     border: 2px solid #e2e8f0 !important;
     outline: none !important;
@@ -244,14 +224,6 @@
   text-align: center;
 }
 
-.error-message {
-    color: #ef4444;
-    font-size: 0.85rem;
-    margin-top: 0.5rem;
-    font-weight: 500;
-    padding: 0.5rem 0;
-}
-
 .result-box {
     margin-top: 1rem;
     padding: 1rem;
@@ -279,7 +251,7 @@
     justify-content: center;
     gap: 0.4rem;
     flex-wrap: wrap;
-    font-size: 1.5rem;
+    font-size: var(--fs-lg);
     font-weight: 700;
     color: #1e293b;
     font-family: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, 'Courier New', monospace;
@@ -290,34 +262,6 @@
 .code-part {
   display: inline-block;
   letter-spacing: 1px;
-}
-
-.copy-notification {
-  position: fixed;
-  bottom: 2rem;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #1e293b;
-  color: white;
-  padding: 0.8rem 1.5rem;
-  border-radius: 3rem;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-  z-index: 1000;
-  animation: slideUp 0.3s ease-out;
-}
-
-@keyframes slideUp {
-  from {
-      transform: translate(-50%, 100%);
-      opacity: 0;
-  }
-  to {
-      transform: translate(-50%, 0);
-      opacity: 1;
-  }
 }
 
 .history-notification {
@@ -342,7 +286,7 @@
   }
 
   .result-code {
-    font-size: 1.4rem;
+    font-size: var(--fs-lg);
     gap: 0.3rem;
   }
 }
@@ -469,7 +413,7 @@
   font-weight: 600;
   margin-bottom: 1rem;
   color: #333;
-  font-size: 0.95rem;
+  font-size: var(--fs-base);
   border-bottom: 1px solid #eee;
   padding-bottom: 0.5rem;
 }
@@ -482,7 +426,7 @@
 }
 
 .calc-row label {
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   color: #666;
   margin-bottom: 0;
 }
@@ -491,7 +435,7 @@
 .calc-row select {
   width: 120px !important;
   padding: 0.4rem !important;
-  font-size: 0.9rem !important;
+  font-size: var(--fs-sm) !important;
 }
 
 .calculator-footer {
@@ -507,7 +451,7 @@
   padding: 0.4rem 0.8rem;
   border: none;
   border-radius: 4px;
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.2s;

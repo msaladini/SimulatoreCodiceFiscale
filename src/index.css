@@ -8,6 +8,14 @@
   --border-color: #e2e8f0;
   --text-color: #1e293b;
   --text-light: #64748b;
+
+  /* Scala dei font: usare solo questi valori per i testi (le icone hanno dimensioni proprie) */
+  --fs-xs: 0.75rem;   /* pulsanti piccoli, badge, tabelle su schermi stretti */
+  --fs-sm: 0.85rem;   /* etichette, suggerimenti, errori, testi secondari */
+  --fs-base: 1rem;    /* testo, campi, pulsanti */
+  --fs-md: 1.1rem;    /* titoli dei pannelli secondari, campi con codici */
+  --fs-lg: 1.4rem;    /* titoli delle schede principali */
+  --fs-xl: 2rem;      /* titolo della pagina */
 }
 
 /* Riserva lo spazio delle icone di navbar e home anche prima che il font sia
