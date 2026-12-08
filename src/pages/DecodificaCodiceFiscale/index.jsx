@@ -1,17 +1,163 @@
+import { useState } from 'react'
+import { decodificaCodiceFiscale } from '../../utils/codiceFiscaleDecoder'
 import './DecodificaCodiceFiscale.css'
 
-function DecodificaCodiceFiscale() {
+function Suggerimenti({ elenco }) {
+    if (elenco.length === 0) {
+        return <span className="dec-hint">Nessun esempio corrispondente</span>
+    }
     return (
-        <div className="coming-soon-page">
-            <div className="coming-soon-card">
-                <span className="material-symbols-outlined coming-soon-icon">manage_search</span>
-                <h2>Decodifica Codice Fiscale</h2>
-                <p>Inserisci un codice fiscale per estrarne i dati anagrafici: nome, cognome, data e luogo di nascita, sesso.</p>
-                <div className="coming-soon-badge">
-                    <span className="material-symbols-outlined">construction</span>
-                    Funzionalità in arrivo
+        <span className="dec-hint">
+            Es. <strong>{elenco.join(', ')}</strong>
+        </span>
+    )
+}
+
+function DecodificaCodiceFiscale() {
+    const [cfInput, setCfInput] = useState('')
+    const [risultato, setRisultato] = useState({ valido: null, errore: null, dati: null })
+    const [showCopyNotification, setShowCopyNotification] = useState(false)
+
+    const copyToClipboard = (text) => {
+        navigator.clipboard.writeText(text)
+        setShowCopyNotification(true)
+        setTimeout(() => setShowCopyNotification(false), 2000)
+    }
+
+    const handleInputChange = (e) => {
+        const value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 16)
+        setCfInput(value)
+
+        if (value.length === 0) {
+            setRisultato({ valido: null, errore: null, dati: null })
+        } else if (value.length < 16) {
+            // Mentre si digita non si mostra ancora l'errore di lunghezza
+            setRisultato({ valido: null, errore: null, dati: null })
+        } else {
+            setRisultato(decodificaCodiceFiscale(value))
+        }
+    }
+
+    const { valido, errore, dati } = risultato
+    const statoInput = valido === true ? 'valid' : valido === false ? 'invalid' : ''
+
+    return (
+        <div className="dec-container">
+            <div className="dec-card">
+                <header className="dec-card-header">
+                    <span className="material-symbols-outlined header-icon">manage_search</span>
+                    <div className="header-text">
+                        <h2>Decodifica Codice Fiscale</h2>
+                        <p>Inserisci un codice fiscale per verificarlo e leggerne sesso, data e luogo di nascita.</p>
+                    </div>
+                </header>
+
+                <div className="dec-input-section">
+                    <div className="input-header-row">
+                        <label htmlFor="dec-input">Codice fiscale (16 caratteri)</label>
+                        {valido === true && (
+                            <button
+                                className="copy-label-btn"
+                                onClick={() => copyToClipboard(cfInput)}
+                                type="button"
+                            >
+                                COPIA
+                                <span className="material-symbols-outlined label-icon">content_copy</span>
+                            </button>
+                        )}
+                    </div>
+                    <div className="input-with-status">
+                        <input
+                            id="dec-input"
+                            type="text"
+                            value={cfInput}
+                            onChange={handleInputChange}
+                            onFocus={(e) => e.target.select()}
+                            placeholder="ESEMPIO: RSSMRA85T10H501O"
+                            className={`dec-text-input ${statoInput}`}
+                            spellCheck="false"
+                            autoComplete="off"
+                            maxLength={16}
+                        />
+                        {valido !== null && (
+                            <span className={`status-icon material-symbols-outlined ${statoInput}`}>
+                                {valido ? 'check_circle' : 'error'}
+                            </span>
+                        )}
+                    </div>
+                    {errore && <p className="error-message">{errore}</p>}
                 </div>
             </div>
+
+            <div className="dec-info-card">
+                <h3>Dati estratti</h3>
+                {valido === true && dati ? (
+                    <div className="dec-details animate-in">
+                        <div className="details-vertical">
+                            <div className="detail-item">
+                                <div className="dec-detail-text">
+                                    <span className="detail-label">Cognome</span>
+                                    <Suggerimenti elenco={dati.cognome.suggerimenti} />
+                                </div>
+                                <span className="detail-value">{dati.cognome.codice}</span>
+                            </div>
+                            <div className="detail-item">
+                                <div className="dec-detail-text">
+                                    <span className="detail-label">Nome</span>
+                                    <Suggerimenti elenco={dati.nome.suggerimenti} />
+                                </div>
+                                <span className="detail-value">{dati.nome.codice}</span>
+                            </div>
+                            <div className="detail-item">
+                                <span className="detail-label">Sesso</span>
+                                <span className="detail-value">{dati.sesso === 'F' ? 'Femminile' : 'Maschile'}</span>
+                            </div>
+                            <div className="detail-item">
+                                <div className="dec-detail-text">
+                                    <span className="detail-label">Data di nascita</span>
+                                    <span className="dec-hint">
+                                        {dati.eta} anni
+                                        {dati.annoAlternativo && ` · oppure nel ${dati.annoAlternativo}`}
+                                    </span>
+                                </div>
+                                <span className="detail-value">{dati.dataNascita}</span>
+                            </div>
+                            <div className="detail-item">
+                                <div className="dec-detail-text">
+                                    <span className="detail-label">{dati.luogo.estero ? 'Stato di nascita' : 'Comune di nascita'}</span>
+                                    <span className="dec-hint">
+                                        {dati.luogo.nome ?? 'Codice non presente negli elenchi'}
+                                    </span>
+                                </div>
+                                <span className="detail-value">{dati.luogo.codice}</span>
+                            </div>
+                            <div className="detail-item">
+                                <span className="detail-label">Carattere di controllo</span>
+                                <span className="detail-value">{dati.carattereControllo}</span>
+                            </div>
+                        </div>
+                        <p className="dec-note">
+                            <span className="material-symbols-outlined">info</span>
+                            <span>
+                                Cognome e nome non si possono ricostruire dal codice: gli esempi sono nominativi diffusi che producono le stesse lettere.
+                                {dati.omocodico && ' Il codice è omocodico: alcune cifre sono sostituite da lettere, i dati sono stati ricavati dopo averle ripristinate.'}
+                            </span>
+                        </p>
+                    </div>
+                ) : (
+                    <div className="info-placeholder">
+                        <span className="material-symbols-outlined">info</span>
+                        <p>Inserisci un codice fiscale completo per vederne la scomposizione.</p>
+                    </div>
+                )}
+            </div>
+
+            {showCopyNotification && (
+                <div className="copy-notification">
+                    <span className="material-symbols-outlined">content_paste</span>
+                    ✓ Codice fiscale copiato negli appunti
+                </div>
+            )}
         </div>
     )
 }

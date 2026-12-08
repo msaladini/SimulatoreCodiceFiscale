@@ -17,7 +17,7 @@ function extractThreeChars(str) {
  * @param {string} cognome - Il cognome
  * @returns {string} Codice del cognome
  */
-function getCognomeCode(cognome) {
+export function getCognomeCode(cognome) {
   return extractThreeChars(cognome);
 }
 
@@ -26,7 +26,7 @@ function getCognomeCode(cognome) {
  * @param {string} nome - Il nome
  * @returns {string} Codice del nome
  */
-function getNomeCode(nome) {
+export function getNomeCode(nome) {
   nome = nome.toUpperCase().replace(/[^A-Z]/g, '');
   const consonants = nome.replace(/[AEIOU]/g, '');
   const vowels = nome.replace(/[^AEIOU]/g, '');
@@ -114,7 +114,7 @@ const remainderToChar = {
  * @param {string} first15chars - I primi 15 caratteri del codice fiscale
  * @returns {string} Il carattere di controllo
  */
-function getCheckChar(first15chars) {
+export function getCheckChar(first15chars) {
   let sum = 0;
 
   for (let i = 0; i < 15; i++) {
