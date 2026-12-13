@@ -337,11 +337,17 @@
   user-select: none;
   transition: color 0.2s, transform 0.1s;
   z-index: 5;
+  /* È un <button>: annulla lo stile generico dei pulsanti */
+  background: none;
+  border: none;
+  padding: 0;
+  line-height: 1;
 }
 
 .input-icon:hover {
   color: #4f46e5;
   transform: scale(1.1);
+  opacity: 1;
 }
 
 .input-icon:active {

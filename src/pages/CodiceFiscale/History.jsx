@@ -1,10 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useCopyToClipboard } from '../../hooks/useCopyToClipboard';
+import { CopyToast } from '../../components/Toast/Toast';
 import './History.css';
 
 export default function History({ calculations, onEdit }) {
     const [history, setHistory] = useState([]);
-    const [showCopyNotification, setShowCopyNotification] = useState(false);
+    const [esitoCopia, handleCopyToClipboard] = useCopyToClipboard();
     const isFirstRender = useRef(true);
     const navigate = useNavigate();
 
@@ -71,12 +73,6 @@ export default function History({ calculations, onEdit }) {
             age--;
         }
         return age;
-    };
-
-    const handleCopyToClipboard = (codiceFiscale) => {
-        navigator.clipboard.writeText(codiceFiscale);
-        setShowCopyNotification(true);
-        setTimeout(() => setShowCopyNotification(false), 2000);
     };
 
     const handleEdit = (item) => {
@@ -178,11 +174,7 @@ export default function History({ calculations, onEdit }) {
                 </div>
             )}
 
-            {showCopyNotification && (
-                <div className="copy-notification">
-                    ✓ Codice copiato negli appunti!
-                </div>
-            )}
+            <CopyToast esito={esitoCopia}>✓ Codice copiato negli appunti!</CopyToast>
         </div>
     );
 }

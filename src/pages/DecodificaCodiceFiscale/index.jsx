@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { decodificaCodiceFiscale, generaVariantiOmocodiche } from '../../utils/codiceFiscaleDecoder'
+import { useCopyToClipboard } from '../../hooks/useCopyToClipboard'
+import { CopyToast } from '../../components/Toast/Toast'
 import './DecodificaCodiceFiscale.css'
 
 function Suggerimenti({ elenco }) {
@@ -39,13 +41,7 @@ function DecodificaCodiceFiscale() {
     const [searchParams, setSearchParams] = useSearchParams()
     const [cfInput, setCfInput] = useState(() => pulisciCodice(searchParams.get('cf') || ''))
     const [risultato, setRisultato] = useState(() => analizza(pulisciCodice(searchParams.get('cf') || '')))
-    const [showCopyNotification, setShowCopyNotification] = useState(false)
-
-    const copyToClipboard = (text) => {
-        navigator.clipboard.writeText(text)
-        setShowCopyNotification(true)
-        setTimeout(() => setShowCopyNotification(false), 2000)
-    }
+    const [esitoCopia, copyToClipboard] = useCopyToClipboard()
 
     // Toglie il codice dall'indirizzo: modificando il campo l'URL non resterebbe allineato
     useEffect(() => {
@@ -96,7 +92,11 @@ function DecodificaCodiceFiscale() {
                             onFocus={(e) => e.target.select()}
                             placeholder="ESEMPIO: RSSMRA85T10H501O"
                             className={`dec-text-input ${statoInput}`}
+                            aria-invalid={valido === false}
+                            aria-describedby={errore ? 'dec-errore' : undefined}
                             spellCheck="false"
+                            autoCorrect="off"
+                            autoCapitalize="characters"
                             autoComplete="off"
                             maxLength={16}
                         />
@@ -106,7 +106,7 @@ function DecodificaCodiceFiscale() {
                             </span>
                         )}
                     </div>
-                    {errore && <p className="error-message">{errore}</p>}
+                    {errore && <p id="dec-errore" className="error-message">{errore}</p>}
                 </div>
 
                 {varianti.length > 0 && (
@@ -201,12 +201,10 @@ function DecodificaCodiceFiscale() {
                 )}
             </div>
 
-            {showCopyNotification && (
-                <div className="copy-notification">
-                    <span className="material-symbols-outlined">content_paste</span>
-                    ✓ Codice fiscale copiato negli appunti
-                </div>
-            )}
+            <CopyToast esito={esitoCopia}>
+                <span className="material-symbols-outlined" aria-hidden="true">content_paste</span>
+                ✓ Codice fiscale copiato negli appunti
+            </CopyToast>
         </div>
     )
 }

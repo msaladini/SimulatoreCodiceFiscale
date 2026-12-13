@@ -1,8 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { calcolaCodiceFiscale } from '../../utils/codiceFiscaleCalculator';
 import { getLocations } from '../../data/locations';
 import { getRandomNameAndGender } from '../../utils/nameLoader';
 import { elencoCognomi } from '../../data/cognomi';
+import { useCopyToClipboard } from '../../hooks/useCopyToClipboard';
+import Toast, { CopyToast } from '../../components/Toast/Toast';
 import './Form.css';
 
 export default function Form({ onCalcolo, recentCalculations, initialData }) {
@@ -16,6 +18,8 @@ export default function Form({ onCalcolo, recentCalculations, initialData }) {
     });
 
     const [showAgeCalculator, setShowAgeCalculator] = useState(false);
+    const calcolatoreEtaRef = useRef(null);
+    const pulsanteEtaRef = useRef(null);
     const [ageInput, setAgeInput] = useState({
         years: 18,
         relativeTo: 'oggi' // 'ieri', 'oggi', 'domani'
@@ -23,7 +27,7 @@ export default function Form({ onCalcolo, recentCalculations, initialData }) {
 
     const [risultato, setRisultato] = useState('');
     const [errore, setErrore] = useState('');
-    const [showCopyNotification, setShowCopyNotification] = useState(false);
+    const [esitoCopia, copyToClipboard] = useCopyToClipboard();
     const [searchText, setSearchText] = useState(null);
     const [showLocationList, setShowLocationList] = useState(false);
     const [isDirty, setIsDirty] = useState(false);
@@ -62,12 +66,6 @@ export default function Form({ onCalcolo, recentCalculations, initialData }) {
         }
     }, [initialData]);
 
-    const copyToClipboard = (text) => {
-        navigator.clipboard.writeText(text);
-        setShowCopyNotification(true);
-        setTimeout(() => setShowCopyNotification(false), 2000);
-    };
-
     const isFormValid = () => {
         return (
             formData.cognome.trim() !== '' &&
@@ -81,6 +79,26 @@ export default function Form({ onCalcolo, recentCalculations, initialData }) {
     const filteredLocations = (locations.filter(loc =>
         searchText && loc.label.toLowerCase().includes(searchText.toLowerCase())
     )).slice(0, 50);
+
+    // Elenco dei suggerimenti aperto (combobox): serve sia per la visualizzazione sia per aria-expanded
+    const elencoLuoghiAperto = showLocationList && !!searchText;
+    const idOpzioneLuogo = (loc) => `luogo-${loc.value}`;
+    const opzioneAttiva = elencoLuoghiAperto ? filteredLocations[activeIndex] : undefined;
+
+    // Con le frecce l'opzione attiva resta visibile nell'elenco scorrevole
+    useEffect(() => {
+        if (opzioneAttiva) {
+            document.getElementById(idOpzioneLuogo(opzioneAttiva))?.scrollIntoView({ block: 'nearest' });
+        }
+    }, [opzioneAttiva]);
+
+    const selezionaLuogo = (loc) => {
+        setFormData(prev => ({ ...prev, codicePaese: loc.value }));
+        setSearchText(null);
+        setShowLocationList(false);
+        setRisultato('');
+        setIsDirty(true);
+    };
 
     const handleInputChange = (e) => {
         const { name, value, type, checked } = e.target;
@@ -211,6 +229,35 @@ export default function Form({ onCalcolo, recentCalculations, initialData }) {
         setIsDirty(true);
     };
 
+    // Chiude il calcolatore dell'età e riporta il focus sul pulsante che l'ha aperto
+    const chiudiCalcolatoreEta = () => {
+        setShowAgeCalculator(false);
+        pulsanteEtaRef.current?.focus();
+    };
+
+    // Calcolatore aperto: si chiude con Esc o con un clic fuori
+    useEffect(() => {
+        if (!showAgeCalculator) return;
+        const chiudiConClicFuori = (e) => {
+            // Il clic sul pulsante della torta è già gestito dal suo onClick (apre/chiude)
+            if (!calcolatoreEtaRef.current?.contains(e.target) && !pulsanteEtaRef.current?.contains(e.target)) {
+                setShowAgeCalculator(false);
+            }
+        };
+        const chiudiConEsc = (e) => {
+            if (e.key === 'Escape') {
+                setShowAgeCalculator(false);
+                pulsanteEtaRef.current?.focus();
+            }
+        };
+        document.addEventListener('mousedown', chiudiConClicFuori);
+        document.addEventListener('keydown', chiudiConEsc);
+        return () => {
+            document.removeEventListener('mousedown', chiudiConClicFuori);
+            document.removeEventListener('keydown', chiudiConEsc);
+        };
+    }, [showAgeCalculator]);
+
     const handleApplyAge = () => {
         const today = new Date();
         let targetBaseDate = new Date(today);
@@ -229,7 +276,7 @@ export default function Form({ onCalcolo, recentCalculations, initialData }) {
         const dateString = `${String(birthDate.getDate()).padStart(2, '0')}/${String(birthDate.getMonth() + 1).padStart(2, '0')}/${birthDate.getFullYear()}`;
 
         setFormData(prev => ({ ...prev, dataNascita: dateString }));
-        setShowAgeCalculator(false);
+        chiudiCalcolatoreEta();
         setRisultato('');
         setIsDirty(true);
     };
@@ -318,6 +365,7 @@ export default function Form({ onCalcolo, recentCalculations, initialData }) {
                             <input
                                 type="text"
                                 id="cognome"
+                                autoComplete="off"
                                 name="cognome"
                                 value={formData.cognome}
                                 onChange={handleInputChange}
@@ -325,9 +373,9 @@ export default function Form({ onCalcolo, recentCalculations, initialData }) {
                                 placeholder="Inserisci cognome"
                                 className="cf-text-input"
                             />
-                            <span className="material-symbols-outlined input-icon" onClick={() => handleRandomField('cognome')}>
+                            <button type="button" className="material-symbols-outlined input-icon" onClick={() => handleRandomField('cognome')} aria-label="Cognome casuale" title="Cognome casuale">
                                 auto_fix_high
-                            </span>
+                            </button>
                         </div>
                     </div>
 
@@ -337,6 +385,7 @@ export default function Form({ onCalcolo, recentCalculations, initialData }) {
                             <input
                                 type="text"
                                 id="nome"
+                                autoComplete="off"
                                 name="nome"
                                 value={formData.nome}
                                 onChange={handleInputChange}
@@ -344,9 +393,9 @@ export default function Form({ onCalcolo, recentCalculations, initialData }) {
                                 placeholder="Inserisci nome"
                                 className="cf-text-input"
                             />
-                            <span className="material-symbols-outlined input-icon" onClick={() => handleRandomField('nome')}>
+                            <button type="button" className="material-symbols-outlined input-icon" onClick={() => handleRandomField('nome')} aria-label="Nome casuale" title="Nome casuale">
                                 auto_fix_high
-                            </span>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -373,26 +422,37 @@ export default function Form({ onCalcolo, recentCalculations, initialData }) {
                             <input
                                 type="text"
                                 id="dataNascita"
+                                autoComplete="off"
+                                inputMode="numeric"
                                 name="dataNascita"
                                 value={formData.dataNascita}
                                 onChange={handleInputChange}
                                 placeholder="GG/MM/AAAA"
                                 className="cf-text-input"
                             />
-                            <span className="material-symbols-outlined input-icon random-date" onClick={() => handleRandomField('dataNascita')}>
+                            <button type="button" className="material-symbols-outlined input-icon random-date" onClick={() => handleRandomField('dataNascita')} aria-label="Data di nascita casuale" title="Data di nascita casuale">
                                 auto_fix_high
-                            </span>
-                            <span className="material-symbols-outlined input-icon calendar-btn" onClick={() => setShowAgeCalculator(!showAgeCalculator)}>
+                            </button>
+                            <button type="button" className="material-symbols-outlined input-icon calendar-btn" ref={pulsanteEtaRef} onClick={() => setShowAgeCalculator(!showAgeCalculator)} aria-controls="calcolatore-eta" aria-label="Calcola la data di nascita dall'età" title="Calcola la data di nascita dall'età" aria-expanded={showAgeCalculator}>
                                 cake
-                            </span>
+                            </button>
                             {showAgeCalculator && (
-                                <div className="age-calculator-popover">
-                                    <div className="calculator-header">Calcola data di nascita</div>
+                                <div
+                                    className="age-calculator-popover"
+                                    id="calcolatore-eta"
+                                    ref={calcolatoreEtaRef}
+                                    role="dialog"
+                                    aria-labelledby="calcolatore-eta-titolo"
+                                >
+                                    <div className="calculator-header" id="calcolatore-eta-titolo">Calcola data di nascita</div>
                                     <div className="calculator-body">
                                         <div className="calc-row">
-                                            <label>Età (anni):</label>
+                                            <label htmlFor="eta-anni">Età (anni):</label>
                                             <input
                                                 type="number"
+                                                id="eta-anni"
+                                                autoFocus
+                                                autoComplete="off"
                                                 min="0"
                                                 max="150"
                                                 value={ageInput.years}
@@ -401,8 +461,9 @@ export default function Form({ onCalcolo, recentCalculations, initialData }) {
                                             />
                                         </div>
                                         <div className="calc-row">
-                                            <label>In data:</label>
+                                            <label htmlFor="eta-riferimento">In data:</label>
                                             <select
+                                                id="eta-riferimento"
                                                 value={ageInput.relativeTo}
                                                 onChange={(e) => setAgeInput(prev => ({ ...prev, relativeTo: e.target.value }))}
                                             >
@@ -413,8 +474,8 @@ export default function Form({ onCalcolo, recentCalculations, initialData }) {
                                         </div>
                                     </div>
                                     <div className="calculator-footer">
-                                        <button className="btn-small btn-cancel" onClick={() => setShowAgeCalculator(false)}>Annulla</button>
-                                        <button className="btn-small btn-confirm" onClick={handleApplyAge}>Conferma</button>
+                                        <button type="button" className="btn-small btn-cancel" onClick={chiudiCalcolatoreEta}>Annulla</button>
+                                        <button type="button" className="btn-small btn-confirm" onClick={handleApplyAge}>Conferma</button>
                                     </div>
                                 </div>
                             )}
@@ -443,6 +504,13 @@ export default function Form({ onCalcolo, recentCalculations, initialData }) {
                             type="text"
                             id="searchLocation"
                             placeholder="Cerca comune o stato..."
+                            role="combobox"
+                            aria-autocomplete="list"
+                            aria-expanded={elencoLuoghiAperto}
+                            aria-controls="elenco-luoghi"
+                            aria-activedescendant={opzioneAttiva ? idOpzioneLuogo(opzioneAttiva) : undefined}
+                            autoComplete="off"
+                            spellCheck="false"
                             value={searchText !== null ? searchText : (formData.codicePaese ? locations.find(l => l.value === formData.codicePaese)?.label : '')}
                             onChange={(e) => {
                                 const formattedValue = e.target.value.toLowerCase().replace(/\b\w/g, char => char.toUpperCase());
@@ -462,13 +530,7 @@ export default function Form({ onCalcolo, recentCalculations, initialData }) {
                                 } else if (e.key === 'Enter' && activeIndex >= 0) {
                                     e.preventDefault();
                                     const selected = filteredLocations[activeIndex];
-                                    if (selected) {
-                                        setFormData(prev => ({ ...prev, codicePaese: selected.value }));
-                                        setSearchText(null);
-                                        setShowLocationList(false);
-                                        setRisultato('');
-                                        setIsDirty(true);
-                                    }
+                                    if (selected) selezionaLuogo(selected);
                                 } else if (e.key === 'Escape') {
                                     setShowLocationList(false);
                                     setSearchText(null);
@@ -482,41 +544,44 @@ export default function Form({ onCalcolo, recentCalculations, initialData }) {
                                 handleFocus(e);
                             }}
                             onBlur={() => {
-                                setTimeout(() => {
-                                    if (searchText === '') {
-                                        setFormData(prev => ({ ...prev, codicePaese: '' }));
-                                        setRisultato('');
-                                    }
-                                    setShowLocationList(false);
-                                    setSearchText(null);
-                                }, 200);
+                                // Il clic su un'opzione non toglie il focus (vedi onMouseDown), quindi qui si chiude subito
+                                if (searchText === '') {
+                                    setFormData(prev => ({ ...prev, codicePaese: '' }));
+                                    setRisultato('');
+                                }
+                                setShowLocationList(false);
+                                setSearchText(null);
                             }}
                             className="search-input"
                         />
-                        <span className="material-symbols-outlined input-icon" onClick={() => handleRandomField('codicePaese')}>
+                        <button type="button" className="material-symbols-outlined input-icon" onClick={() => handleRandomField('codicePaese')} aria-label={formData.estero ? 'Stato casuale' : 'Comune casuale'} title={formData.estero ? 'Stato casuale' : 'Comune casuale'}>
                             auto_fix_high
-                        </span>
+                        </button>
                     </div>
-                    {showLocationList && searchText && (
-                        <div className="location-list">
+                    {elencoLuoghiAperto && (
+                        <div
+                            className="location-list"
+                            id="elenco-luoghi"
+                            role="listbox"
+                            aria-label={formData.estero ? 'Stati' : 'Comuni'}
+                        >
                             {filteredLocations.length > 0 ? (
                                 filteredLocations.map((loc, index) => (
                                     <div
                                         key={loc.value}
+                                        id={idOpzioneLuogo(loc)}
+                                        role="option"
+                                        aria-selected={index === activeIndex}
                                         className={`location-item ${index === activeIndex ? 'active' : ''}`}
-                                        onClick={() => {
-                                            setFormData(prev => ({ ...prev, codicePaese: loc.value }));
-                                            setSearchText(null);
-                                            setShowLocationList(false);
-                                            setRisultato('');
-                                            setIsDirty(true);
-                                        }}
+                                        // Evita che il campo perda il focus prima del clic
+                                        onMouseDown={(e) => e.preventDefault()}
+                                        onClick={() => selezionaLuogo(loc)}
                                     >
                                         {loc.label}
                                     </div>
                                 ))
                             ) : (
-                                <div className="location-item no-results">Nessun risultato trovato</div>
+                                <div className="location-item no-results" role="option" aria-disabled="true" aria-selected="false">Nessun risultato trovato</div>
                             )}
                         </div>
                     )}
@@ -532,7 +597,7 @@ export default function Form({ onCalcolo, recentCalculations, initialData }) {
 
             {
                 errore && (
-                    <div className="error-message">
+                    <div className="error-message" role="alert">
                         {errore}
                     </div>
                 )
@@ -554,22 +619,12 @@ export default function Form({ onCalcolo, recentCalculations, initialData }) {
                 )
             }
 
-            {
-                showCopyNotification && (
-                    <div className="copy-notification">
-                        ✓ Codice copiato negli appunti!
-                    </div>
-                )
-            }
+            <CopyToast esito={esitoCopia}>✓ Codice copiato negli appunti!</CopyToast>
 
-            {
-                showHistoryNotification && (
-                    <div className="copy-notification history-notification">
-                        <span className="material-symbols-outlined">history</span>
-                        Dati caricati dallo storico
-                    </div>
-                )
-            }
+            <Toast visibile={showHistoryNotification} className="history-notification">
+                <span className="material-symbols-outlined" aria-hidden="true">history</span>
+                Dati caricati dallo storico
+            </Toast>
         </div >
     );
 }

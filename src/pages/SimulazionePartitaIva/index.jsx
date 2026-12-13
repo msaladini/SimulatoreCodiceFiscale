@@ -1,18 +1,15 @@
 import { useState } from 'react'
 import { generatePartitaIva, validatePartitaIva } from './partitaIvaUtils'
+import { useCopyToClipboard } from '../../hooks/useCopyToClipboard'
+import { CopyToast } from '../../components/Toast/Toast'
 import './SimulazionePartitaIva.css'
 
 function SimulazionePartitaIva() {
     const [piInput, setPiInput] = useState('')
     const [validationResult, setValidationResult] = useState({ isValid: null, error: null })
-    const [showCopyNotification, setShowCopyNotification] = useState(false)
+    const [esitoCopia, copia] = useCopyToClipboard()
 
-    const copyToClipboard = (text) => {
-        const clean = text.replace(/\s+/g, '');
-        navigator.clipboard.writeText(clean);
-        setShowCopyNotification(true);
-        setTimeout(() => setShowCopyNotification(false), 2000);
-    };
+    const copyToClipboard = (text) => copia(text.replace(/\s+/g, ''))
 
     const handleGenerate = () => {
         const newPi = generatePartitaIva()
@@ -82,6 +79,10 @@ function SimulazionePartitaIva() {
                             placeholder="ESEMPIO: 04674670966"
                             className={`piva-text-input ${validationResult.isValid === true ? 'valid' : validationResult.isValid === false ? 'invalid' : ''}`}
                             spellCheck="false"
+                            autoCorrect="off"
+                            inputMode="numeric"
+                            aria-invalid={validationResult.isValid === false}
+                            aria-describedby={validationResult.error ? 'piva-errore' : undefined}
                             autoComplete="off"
                             maxLength={11}
                         />
@@ -92,7 +93,7 @@ function SimulazionePartitaIva() {
                         )}
                     </div>
                     {validationResult.error && (
-                        <p className="error-message">{validationResult.error}</p>
+                        <p id="piva-errore" className="error-message">{validationResult.error}</p>
                     )}
                 </div>
 
@@ -126,12 +127,10 @@ function SimulazionePartitaIva() {
                 )}
             </div>
 
-            {showCopyNotification && (
-                <div className="copy-notification">
-                    <span className="material-symbols-outlined">content_paste</span>
-                    ✓ Partita IVA copiata negli appunti
-                </div>
-            )}
+            <CopyToast esito={esitoCopia}>
+                <span className="material-symbols-outlined" aria-hidden="true">content_paste</span>
+                ✓ Partita IVA copiata negli appunti
+            </CopyToast>
         </div>
     )
 }

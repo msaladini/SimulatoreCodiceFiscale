@@ -52,6 +52,11 @@
     animation: copy-notification-in 0.3s ease-out;
 }
 
+/* Copia negli appunti non riuscita */
+.copy-notification.failed {
+    background: #b91c1c;
+}
+
 @keyframes copy-notification-in {
     from {
         transform: translate(-50%, 100%);

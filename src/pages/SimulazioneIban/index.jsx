@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { IBAN_COUNTRIES } from './ibanData'
 import { generateIban, validateIban, breakdownBban } from './ibanUtils'
+import { useCopyToClipboard } from '../../hooks/useCopyToClipboard'
+import { CopyToast } from '../../components/Toast/Toast'
 import './SimulazioneIban.css'
 
 function SimulazioneIban() {
@@ -8,7 +10,7 @@ function SimulazioneIban() {
     const [filterType, setFilterType] = useState('italia') // 'italia', 'sepa', 'non-sepa'
     const [ibanInput, setIbanInput] = useState('')
     const [validationResult, setValidationResult] = useState({ isValid: null, error: null })
-    const [showCopyNotification, setShowCopyNotification] = useState(false)
+    const [esitoCopia, copia] = useCopyToClipboard()
 
     // Derived filtered countries
     const filteredCountries = IBAN_COUNTRIES.filter(country => {
@@ -18,12 +20,7 @@ function SimulazioneIban() {
         return true
     })
 
-    const copyToClipboard = (text) => {
-        const clean = text.replace(/\s+/g, '');
-        navigator.clipboard.writeText(clean);
-        setShowCopyNotification(true);
-        setTimeout(() => setShowCopyNotification(false), 2000);
-    };
+    const copyToClipboard = (text) => copia(text.replace(/\s+/g, ''))
 
     const handleGenerate = () => {
         const newIban = generateIban(selectedCountry.code)
@@ -187,6 +184,10 @@ function SimulazioneIban() {
                             placeholder="ESEMPIO: IT60X0123456789012345678901"
                             className={`iban-text-input ${validationResult.isValid === true ? 'valid' : validationResult.isValid === false ? 'invalid' : ''}`}
                             spellCheck="false"
+                            autoCorrect="off"
+                            autoCapitalize="characters"
+                            aria-invalid={validationResult.isValid === false}
+                            aria-describedby={validationResult.error ? 'iban-errore' : undefined}
                             autoComplete="off"
                         />
                         {validationResult.isValid !== null && (
@@ -196,7 +197,7 @@ function SimulazioneIban() {
                         )}
                     </div>
                     {validationResult.error && (
-                        <p className="error-message">{validationResult.error}</p>
+                        <p id="iban-errore" className="error-message">{validationResult.error}</p>
                     )}
                 </div>
 
@@ -241,12 +242,10 @@ function SimulazioneIban() {
                 )}
             </div>
 
-            {showCopyNotification && (
-                <div className="copy-notification">
-                    <span className="material-symbols-outlined">content_paste</span>
-                    ✓ IBAN copiato negli appunti
-                </div>
-            )}
+            <CopyToast esito={esitoCopia}>
+                <span className="material-symbols-outlined" aria-hidden="true">content_paste</span>
+                ✓ IBAN copiato negli appunti
+            </CopyToast>
         </div>
     )
 }
