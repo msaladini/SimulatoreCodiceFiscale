@@ -23,8 +23,10 @@ function Privacy() {
             <section>
                 <h3>Titolare del trattamento</h3>
                 <p>
-                    Il sito è un progetto personale gestito da <strong>msaladini</strong>, raggiungibile tramite
-                    il <a href="https://github.com/msaladini/SimulatoreCodiceFiscale" target="_blank" rel="noopener noreferrer">repository GitHub del progetto</a>.
+                    Il titolare del trattamento è <strong>Michele Saladini</strong>, che gestisce il sito come progetto personale
+                    (<a href="https://github.com/msaladini/SimulatoreCodiceFiscale" target="_blank" rel="noopener noreferrer">repository GitHub del progetto</a>).
+                    Per qualsiasi richiesta sui dati personali scrivi a{' '}
+                    <a href="mailto:simulatorecf.privacy@gmail.com">simulatorecf.privacy@gmail.com</a>.
                 </p>
             </section>
 
@@ -85,7 +87,8 @@ function Privacy() {
                 <h3>I tuoi diritti</h3>
                 <p>
                     Puoi esercitare i diritti previsti dagli articoli 15–22 del GDPR (accesso, rettifica, cancellazione,
-                    limitazione, opposizione) contattando il titolare; per i dati registrati da GitHub rivolgiti a GitHub. Hai inoltre il diritto di proporre reclamo al{' '}
+                    limitazione, opposizione) scrivendo a{' '}
+                    <a href="mailto:simulatorecf.privacy@gmail.com">simulatorecf.privacy@gmail.com</a>; per i dati registrati da GitHub rivolgiti a GitHub. Hai inoltre il diritto di proporre reclamo al{' '}
                     <a href="https://www.garanteprivacy.it/" target="_blank" rel="noopener noreferrer">Garante per la protezione dei dati personali</a>.
                 </p>
             </section>
