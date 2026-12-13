@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Routes, Route, useLocation } from 'react-router-dom'
+import { Routes, Route, Link, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar/Navbar'
 import Home from './pages/Home'
 import './App.css'
@@ -8,6 +8,7 @@ const CodiceFiscale = lazy(() => import('./pages/CodiceFiscale'))
 const DecodificaCodiceFiscale = lazy(() => import('./pages/DecodificaCodiceFiscale'))
 const SimulazioneIban = lazy(() => import('./pages/SimulazioneIban'))
 const SimulazionePartitaIva = lazy(() => import('./pages/SimulazionePartitaIva'))
+const Privacy = lazy(() => import('./pages/Privacy'))
 
 const PAGE_TITLES = {
   '/': 'Seleziona lo strumento',
@@ -15,6 +16,7 @@ const PAGE_TITLES = {
   '/decodifica-codice-fiscale': 'Decodifica Codice Fiscale',
   '/iban': 'Simulatore Calcolo IBAN',
   '/partita-iva': 'Simulatore Calcolo Partita IVA',
+  '/privacy': 'Privacy',
 }
 
 function App() {
@@ -39,11 +41,15 @@ function App() {
                 <Route path="/decodifica-codice-fiscale" element={<DecodificaCodiceFiscale />} />
                 <Route path="/iban" element={<SimulazioneIban />} />
                 <Route path="/partita-iva" element={<SimulazionePartitaIva />} />
+                <Route path="/privacy" element={<Privacy />} />
                 <Route path="*" element={<Home />} />
               </Routes>
             </div>
           </Suspense>
         </div>
+        <footer className="app-footer">
+          <Link to="/privacy">Privacy</Link>
+        </footer>
       </main>
     </div>
   )

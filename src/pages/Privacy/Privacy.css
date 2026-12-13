@@ -1,0 +1,51 @@
+.priv-card {
+    max-width: 800px;
+    margin: 0 auto;
+    background: var(--color-surface);
+    border-radius: 1.5rem;
+    padding: 2rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    color: var(--text-color);
+    line-height: 1.6;
+}
+
+.priv-card h2 {
+    margin: 0;
+    font-size: var(--fs-lg);
+}
+
+.priv-updated {
+    margin: 0.25rem 0 1.5rem;
+    color: var(--text-light);
+    font-size: var(--fs-sm);
+}
+
+.priv-card h3 {
+    font-size: var(--fs-md);
+    margin: 1.5rem 0 0.5rem;
+}
+
+.priv-card p,
+.priv-card ul {
+    margin: 0 0 0.75rem;
+}
+
+.priv-card ul {
+    padding-left: 1.25rem;
+}
+
+.priv-card li + li {
+    margin-top: 0.35rem;
+}
+
+.priv-card a {
+    color: var(--primary-color);
+    text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+    .priv-card {
+        padding: 1.25rem;
+    }
+}
