@@ -41,7 +41,8 @@
 
 .content-container {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* minimo per il form: la tabella dello storico non deve schiacciarlo */
+  grid-template-columns: minmax(25rem, 1fr) 1fr;
   gap: 2rem;
 }
 
@@ -100,12 +101,20 @@
   letter-spacing: 0.5px;
 }
 
-@media (max-width: 1024px) {
+/* Sotto questa larghezza form e storico non stanno più affiancati */
+@media (max-width: 1240px) {
   .content-container {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
   }
 
+  .left-panel,
+  .right-panel {
+    min-height: auto;
+  }
+}
+
+@media (max-width: 1024px) {
   .app-header h1 {
     font-size: 1.75rem;
   }

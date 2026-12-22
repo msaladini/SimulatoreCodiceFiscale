@@ -40,6 +40,7 @@
 }
 
 .filter-option {
+    position: relative;
     flex: 1;
     text-align: center;
     padding: 0.6rem 0;
@@ -52,8 +53,18 @@
     user-select: none;
 }
 
+/* Nascosto alla vista ma raggiungibile da tastiera e lettori di schermo */
 .filter-option input {
-    display: none;
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.filter-option:has(input:focus-visible) {
+    outline: 2px solid #667eea;
+    outline-offset: 2px;
 }
 
 .filter-option:hover {

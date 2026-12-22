@@ -221,6 +221,14 @@
   outline-offset: -2px;
 }
 
+@media (max-width: 1400px) {
+  .history-table th,
+  .history-table td {
+    padding-left: 0.6rem;
+    padding-right: 0.6rem;
+  }
+}
+
 @media (max-width: 1024px) {
   .history-table {
     font-size: var(--fs-xs);

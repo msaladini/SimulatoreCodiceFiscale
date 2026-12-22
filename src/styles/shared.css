@@ -94,6 +94,23 @@
     pointer-events: none;
 }
 
+.status-icon.valid {
+    color: #059669;
+}
+
+.status-icon.invalid {
+    color: #ef4444;
+}
+
+.input-with-status input:focus {
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.25);
+}
+
+/* Con un esito il bordo resta verde o rosso: il focus è dato dall'alone */
+.input-with-status input:focus:not(.valid, .invalid) {
+    border-color: var(--primary-color);
+}
+
 .copy-label-btn {
     display: flex;
     align-items: center;

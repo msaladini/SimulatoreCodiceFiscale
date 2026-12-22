@@ -8,7 +8,8 @@
 
 .navbar-list {
     display: flex;
-    justify-content: center;
+    /* safe: se le voci non ci stanno si parte da sinistra, altrimenti "Home" resterebbe irraggiungibile */
+    justify-content: safe center;
     list-style: none;
     margin: 0;
     padding: 0;

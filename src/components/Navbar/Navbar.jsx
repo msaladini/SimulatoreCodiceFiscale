@@ -1,4 +1,5 @@
-import { NavLink } from 'react-router-dom'
+import { useEffect, useRef } from 'react'
+import { NavLink, useLocation } from 'react-router-dom'
 import './Navbar.css'
 
 const navItems = [
@@ -32,9 +33,19 @@ const navItems = [
 ]
 
 function Navbar() {
+    const { pathname } = useLocation()
+    const listaRef = useRef(null)
+
+    // Su schermi stretti la barra scorre: porta in vista la voce della pagina corrente
+    useEffect(() => {
+        listaRef.current
+            ?.querySelector('.navbar-link--active')
+            ?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    }, [pathname])
+
     return (
         <nav className="app-navbar" aria-label="Navigazione principale">
-            <ul className="navbar-list">
+            <ul className="navbar-list" ref={listaRef}>
                 {navItems.map(({ to, end, icon, label }) => (
                     <li key={to} className="navbar-item">
                         <NavLink
