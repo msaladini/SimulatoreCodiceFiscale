@@ -49,6 +49,7 @@
 .undo-notification {
   bottom: 5.5rem;
   width: max-content;
+  max-width: calc(100vw - 1rem);
   padding: 0.5rem 0.6rem 0.5rem 1.5rem;
 }
 
@@ -119,6 +120,18 @@
 
 .history-table tbody tr:hover {
   background-color: #fafafa;
+}
+
+/* Codici fissati: in cima, restano anche azzerando lo storico */
+.history-table tbody .pinned-row,
+.history-table tbody .pinned-row:hover {
+  background-color: #f5f8ff;
+}
+
+.action-btn.action-btn-pinned,
+.action-btn.action-btn-pinned:hover {
+  background-color: #e0e7ff;
+  color: #4f46e5;
 }
 
 /* Il codice è il pulsante di copia (stile dei pulsanti COPIA del sito) */

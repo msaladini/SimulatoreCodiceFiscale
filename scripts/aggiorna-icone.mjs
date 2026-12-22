@@ -29,6 +29,7 @@ const ICONE = [
     'home',
     'info',
     'manage_search',
+    'push_pin',
     'receipt_long',
     'verified',
 ]

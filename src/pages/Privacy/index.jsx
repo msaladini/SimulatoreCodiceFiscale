@@ -9,7 +9,7 @@ function Privacy() {
     return (
         <article className="priv-card">
             <h2>Informativa sulla privacy</h2>
-            <p className="priv-updated">Ultimo aggiornamento: 14 dicembre 2026</p>
+            <p className="priv-updated">Ultimo aggiornamento: 22 dicembre 2026</p>
 
             <section>
                 <h3>In breve</h3>
@@ -37,10 +37,11 @@ function Privacy() {
                     avvengono interamente nel tuo browser. I valori inseriti non vengono trasmessi né conservati dal gestore del sito.
                 </p>
                 <p>
-                    Lo <strong>storico dei calcoli</strong> del codice fiscale (al massimo gli ultimi 50) è salvato
+                    Lo <strong>storico dei calcoli</strong> del codice fiscale (gli ultimi 50 calcoli, più i codici che scegli di fissare) è salvato
                     nella memoria locale del browser (<code>localStorage</code>) solo per mostrarteli quando torni sulla pagina.
-                    Resta sul tuo dispositivo e puoi eliminarlo in qualsiasi momento con il pulsante
-                    «Azzera lo storico» o cancellando i dati del sito dalle impostazioni del browser.
+                    Resta sul tuo dispositivo e puoi eliminarlo in qualsiasi momento: il pulsante «Azzera lo storico»
+                    cancella i codici non fissati, il cestino di ogni riga cancella anche quelli fissati.
+                    In alternativa puoi cancellare i dati del sito dalle impostazioni del browser.
                 </p>
             </section>
 

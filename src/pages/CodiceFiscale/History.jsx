@@ -2,14 +2,14 @@ import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard';
 import Toast, { CopyToast } from '../../components/Toast/Toast';
+import { aggiungiVoce, alternaFissato, ordinaPerVista, ripristinaVoci } from '../../utils/storico';
 import './History.css';
 
-const MAX_VOCI = 50;
-const DURATA_ANNULLA = 10000; // millisecondi per ripensarci dopo aver azzerato lo storico
+const DURATA_ANNULLA = 10000; // millisecondi per ripensarci dopo un'eliminazione
 
 export default function History({ calculations, onEdit }) {
     const [history, setHistory] = useState([]);
-    const [storicoAzzerato, setStoricoAzzerato] = useState(null); // voci recuperabili con "Annulla"
+    const [eliminazione, setEliminazione] = useState(null); // { voci, messaggio } recuperabile con "Annulla"
     const timerAnnulla = useRef();
     const [esitoCopia, handleCopyToClipboard] = useCopyToClipboard();
     const isFirstRender = useRef(true);
@@ -37,37 +37,45 @@ export default function History({ calculations, onEdit }) {
     useEffect(() => {
         // Aggiunge un nuovo calcolo allo storico
         if (calculations) {
-            setHistory(prev => {
-                const newHistory = [
-                    {
-                        id: Date.now(),
-                        ...calculations,
-                        timestamp: new Date().toLocaleString()
-                    },
-                    ...prev
-                ];
-                return newHistory.slice(0, MAX_VOCI); // Mantiene solo gli ultimi calcoli
-            });
+            const voce = {
+                id: Date.now(),
+                ...calculations,
+                timestamp: new Date().toLocaleString()
+            };
+            setHistory(prev => aggiungiVoce(prev, voce));
         }
     }, [calculations]);
 
-    const handleDelete = (id) => {
-        setHistory(prev => prev.filter(item => item.id !== id));
+    const fissati = history.filter(item => item.fissato);
+
+    // Toglie le voci indicate e per qualche secondo permette di annullare
+    const elimina = (voci, messaggio) => {
+        setHistory(prev => prev.filter(item => !voci.includes(item)));
+        setEliminazione({ voci, messaggio });
+        clearTimeout(timerAnnulla.current);
+        timerAnnulla.current = setTimeout(() => setEliminazione(null), DURATA_ANNULLA);
     };
 
+    const handleDelete = (item) => elimina([item], 'Codice eliminato');
+
+    // I codici fissati restano: si eliminano solo uno per uno
     const handleClearAll = () => {
-        setStoricoAzzerato(history);
-        setHistory([]);
-        localStorage.removeItem('codiciFiscaliHistory');
-        clearTimeout(timerAnnulla.current);
-        timerAnnulla.current = setTimeout(() => setStoricoAzzerato(null), DURATA_ANNULLA);
+        const mantenuti = fissati.length === 0 ? ''
+            : fissati.length === 1 ? ', 1 fissato mantenuto' : `, ${fissati.length} fissati mantenuti`;
+        elimina(history.filter(item => !item.fissato), `Storico azzerato${mantenuti}`);
     };
 
-    const handleAnnullaAzzera = () => {
+    const handleAnnulla = () => {
         clearTimeout(timerAnnulla.current);
-        // I codici calcolati nel frattempo restano in cima
-        setHistory(prev => [...prev, ...storicoAzzerato].slice(0, MAX_VOCI));
-        setStoricoAzzerato(null);
+        setHistory(prev => ripristinaVoci(prev, eliminazione.voci));
+        setEliminazione(null);
+    };
+
+    const handlePin = (e, item) => {
+        const pulsante = e.currentTarget;
+        setHistory(prev => alternaFissato(prev, item.id));
+        // La riga si sposta: il focus resta sul pulsante, senza far scorrere la pagina
+        setTimeout(() => pulsante.focus({ preventScroll: true }));
     };
 
     useEffect(() => () => clearTimeout(timerAnnulla.current), []);
@@ -106,7 +114,7 @@ export default function History({ calculations, onEdit }) {
         <div className="history-container">
             <div className="history-header">
                 <h2>Storico</h2>
-                {history.length > 0 && (
+                {history.length > fissati.length && (
                     <button type="button" className="btn-clear" onClick={handleClearAll}>
                         <span className="material-symbols-outlined" aria-hidden="true">delete</span>
                         Azzera lo storico
@@ -133,8 +141,8 @@ export default function History({ calculations, onEdit }) {
                             </tr>
                         </thead>
                         <tbody>
-                            {history.map(item => (
-                                <tr key={item.id}>
+                            {ordinaPerVista(history).map(item => (
+                                <tr key={item.id} className={item.fissato ? 'pinned-row' : undefined}>
                                     <td className="code-cell" data-label="Codice fiscale">
                                         <button
                                             type="button"
@@ -156,6 +164,16 @@ export default function History({ calculations, onEdit }) {
                                             <div className="actions-group">
                                                 <button
                                                     type="button"
+                                                    className={`action-btn ${item.fissato ? 'action-btn-pinned' : ''}`}
+                                                    onClick={(e) => handlePin(e, item)}
+                                                    title={item.fissato ? 'Non fissare più' : 'Fissa in cima'}
+                                                    aria-label="Fissa in cima"
+                                                    aria-pressed={!!item.fissato}
+                                                >
+                                                    <span className="material-symbols-outlined" aria-hidden="true">push_pin</span>
+                                                </button>
+                                                <button
+                                                    type="button"
                                                     className="action-btn"
                                                     onClick={() => handleEdit(item)}
                                                     title="Modifica"
@@ -175,7 +193,7 @@ export default function History({ calculations, onEdit }) {
                                                 <button
                                                     type="button"
                                                     className="action-btn action-btn-delete"
-                                                    onClick={() => handleDelete(item.id)}
+                                                    onClick={() => handleDelete(item)}
                                                     title="Elimina"
                                                     aria-label="Elimina"
                                                 >
@@ -191,9 +209,9 @@ export default function History({ calculations, onEdit }) {
                 </div>
             )}
 
-            <Toast visibile={storicoAzzerato !== null} className="undo-notification">
-                Storico azzerato
-                <button type="button" className="btn-undo" onClick={handleAnnullaAzzera}>Annulla</button>
+            <Toast visibile={eliminazione !== null} className="undo-notification">
+                {eliminazione?.messaggio}
+                <button type="button" className="btn-undo" onClick={handleAnnulla}>Annulla</button>
             </Toast>
 
             <CopyToast esito={esitoCopia}>✓ Codice copiato negli appunti!</CopyToast>
