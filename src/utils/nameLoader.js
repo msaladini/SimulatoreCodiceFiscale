@@ -13,8 +13,6 @@ const categoryKeys = Object.keys(categories);
 const selectedCategoryKey = categoryKeys[Math.floor(Math.random() * categoryKeys.length)];
 const currentList = categories[selectedCategoryKey];
 
-console.log(`[NameLoader] Loaded category: ${selectedCategoryKey}`);
-
 /**
  * Ritorna un nome casuale e il suo sesso
  * Se sesso non specificato, sceglie casualmente tra M e F

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node -e \"require('fs').copyFileSync('dist/index.html', 'dist/404.html')\"",
+    "build": "vite build && node scripts/genera-pagine.mjs",
     "preview": "vite preview",
     "deploy": "gh-pages -d dist",
     "test": "vitest",
@@ -14,7 +14,7 @@
   "dependencies": {
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "react-router-dom": "^7.13.0"
+    "react-router-dom": "^7.18.8"
   },
   "devDependencies": {
     "@types/react": "^18.2.0",

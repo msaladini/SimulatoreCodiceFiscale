@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { calcolaCodiceFiscale } from '../../utils/codiceFiscaleCalculator';
 import { getLocations } from '../../data/locations';
+import { cercaLuoghi } from '../../utils/cercaLuoghi';
 import { getRandomNameAndGender } from '../../utils/nameLoader';
 import { elencoCognomi } from '../../data/cognomi';
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard';
@@ -76,9 +77,7 @@ export default function Form({ onCalcolo, recentCalculations, initialData }) {
         );
     };
 
-    const filteredLocations = (locations.filter(loc =>
-        searchText && loc.label.toLowerCase().includes(searchText.toLowerCase())
-    )).slice(0, 50);
+    const filteredLocations = cercaLuoghi(locations, searchText);
 
     // Elenco dei suggerimenti aperto (combobox): serve sia per la visualizzazione sia per aria-expanded
     const elencoLuoghiAperto = showLocationList && !!searchText;

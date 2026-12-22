@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from 'react'
 import { Routes, Route, Link, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar/Navbar'
 import Home from './pages/Home'
+import { PAGINE } from './pagine'
 import './App.css'
 
 const CodiceFiscale = lazy(() => import('./pages/CodiceFiscale'))
@@ -10,38 +11,18 @@ const SimulazioneIban = lazy(() => import('./pages/SimulazioneIban'))
 const SimulazionePartitaIva = lazy(() => import('./pages/SimulazionePartitaIva'))
 const Privacy = lazy(() => import('./pages/Privacy'))
 
-const PAGE_TITLES = {
-  '/': 'Seleziona lo strumento',
-  '/calcolo-codice-fiscale': 'Simulatore Calcolo Codice Fiscale',
-  '/decodifica-codice-fiscale': 'Decodifica Codice Fiscale',
-  '/iban': 'Simulatore Calcolo IBAN',
-  '/partita-iva': 'Simulatore Calcolo Partita IVA',
-  '/privacy': 'Privacy',
-}
-
-// Titolo della scheda del browser: prima il nome dello strumento, perché le schede strette tagliano la fine.
-// Per la home (e gli indirizzi sconosciuti) vale quello di index.html
-const TITOLO_SITO = document.title
-const TAB_TITLES = {
-  '/calcolo-codice-fiscale': 'Codice Fiscale - Calcolo e generazione di test',
-  '/decodifica-codice-fiscale': 'Decodifica Codice Fiscale',
-  '/iban': 'IBAN - Generazione e verifica',
-  '/partita-iva': 'Partita IVA - Generazione e verifica',
-  '/privacy': 'Privacy - Simulatore Codice Fiscale',
-}
-
 function App() {
   const { pathname } = useLocation()
-  const title = PAGE_TITLES[pathname] ?? PAGE_TITLES['/'];
+  const { intestazione, titolo } = PAGINE[pathname] ?? PAGINE['/']
 
   useEffect(() => {
-    document.title = TAB_TITLES[pathname] ?? TITOLO_SITO
-  }, [pathname])
+    document.title = titolo
+  }, [titolo])
 
   return (
     <div className="app-wrapper">
       <header className="app-header">
-        <h1>{title}</h1>
+        <h1>{intestazione}</h1>
         <Navbar />
       </header>
 
