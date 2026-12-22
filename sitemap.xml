@@ -2,8 +2,26 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://msaladini.github.io/SimulatoreCodiceFiscale/</loc>
-    <lastmod>2026-01-21</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>1.0</priority>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://msaladini.github.io/SimulatoreCodiceFiscale/calcolo-codice-fiscale</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://msaladini.github.io/SimulatoreCodiceFiscale/decodifica-codice-fiscale</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://msaladini.github.io/SimulatoreCodiceFiscale/partita-iva</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://msaladini.github.io/SimulatoreCodiceFiscale/iban</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://msaladini.github.io/SimulatoreCodiceFiscale/privacy</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
 </urlset>
