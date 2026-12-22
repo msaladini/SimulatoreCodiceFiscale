@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { calculateCheckDigits, validateIban, generateIban } from './ibanUtils';
+import { calculateCheckDigits, calculateCin, validateIban, generateIban } from './ibanUtils';
 
 describe('ibanUtils', () => {
     describe('calculateCheckDigits', () => {
@@ -18,6 +18,13 @@ describe('ibanUtils', () => {
         });
     });
 
+    describe('calculateCin', () => {
+        it('should match the official examples of the IBAN Registry (IT and SM)', () => {
+            expect(calculateCin('0542811101000000123456')).toBe('X');
+            expect(calculateCin('0322509800000000270100')).toBe('U');
+        });
+    });
+
     describe('validateIban', () => {
         it('should validate a correct Italian IBAN', () => {
             const validIban = 'IT60X0542811101000000123456';
@@ -28,6 +35,24 @@ describe('ibanUtils', () => {
             const invalidIban = 'IT61X0542811101000000123456';
             expect(validateIban(invalidIban).isValid).toBe(false);
             expect(validateIban(invalidIban).error).toContain('checksum fallito');
+        });
+
+        it('should invalid Italian and San Marino IBANs with a wrong CIN', () => {
+            // Cifre di controllo ricalcolate: l'unico errore è il CIN
+            [['IT', 'A0542811101000000123456'], ['SM', 'A0322509800000000270100']].forEach(([paese, bban]) => {
+                const risultato = validateIban(paese + calculateCheckDigits(paese, bban) + bban);
+                expect(risultato.isValid).toBe(false);
+                expect(risultato.error).toContain('CIN');
+            });
+            expect(validateIban('SM86U0322509800000000270100').isValid).toBe(true);
+        });
+
+        it('should invalid an IBAN containing symbols without throwing', () => {
+            ['IT60X0542811101-00000123456', 'IT60X0542811101.00000123456', 'IT60X054281110100000012345è'].forEach(iban => {
+                const risultato = validateIban(iban);
+                expect(risultato.isValid).toBe(false);
+                expect(risultato.error).toContain('solo lettere e cifre');
+            });
         });
 
         it('should invalid an IBAN with wrong length', () => {
@@ -45,6 +70,16 @@ describe('ibanUtils', () => {
                 const validation = validateIban(iban);
                 expect(validation.isValid).toBe(true);
                 expect(iban.substring(0, 2)).toBe(code);
+            });
+        });
+
+        it('should generate Italian and San Marino IBANs with a correct CIN', () => {
+            ['IT', 'SM'].forEach(code => {
+                for (let i = 0; i < 50; i++) {
+                    const iban = generateIban(code);
+                    expect(iban[4]).toBe(calculateCin(iban.substring(5)));
+                    expect(validateIban(iban).isValid).toBe(true);
+                }
             });
         });
 

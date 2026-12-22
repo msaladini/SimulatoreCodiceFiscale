@@ -181,7 +181,7 @@ function SimulazioneIban() {
                             value={ibanInput}
                             onChange={handleInputChange}
                             onFocus={(e) => e.target.select()}
-                            placeholder="ESEMPIO: IT60X0123456789012345678901"
+                            placeholder="ESEMPIO: IT60X0542811101000000123456"
                             className={`iban-text-input ${validationResult.isValid === true ? 'valid' : validationResult.isValid === false ? 'invalid' : ''}`}
                             spellCheck="false"
                             autoCorrect="off"

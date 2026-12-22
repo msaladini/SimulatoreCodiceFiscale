@@ -25,6 +25,28 @@ export function calculateCheckDigits(countryCode, bban) {
     return checkSum.toString().padStart(2, '0');
 }
 
+// Valori dei caratteri in posizione dispari per il CIN (indice: 0-9 oppure A-Z)
+const CIN_ODD_VALUES = [1, 0, 5, 7, 9, 13, 15, 17, 19, 21, 2, 4, 18, 20, 11, 3, 6, 8, 12, 14, 16, 10, 22, 25, 24, 23];
+
+// Paesi il cui BBAN inizia con il CIN italiano (San Marino usa le stesse coordinate)
+const CIN_COUNTRIES = ['IT', 'SM'];
+
+/**
+ * Calculates the CIN, the check letter of Italian bank coordinates.
+ * @param {string} coordinates ABI + CAB + account number (22 characters).
+ * @returns {string} The CIN (A-Z).
+ */
+export function calculateCin(coordinates) {
+    let sum = 0;
+    for (let i = 0; i < coordinates.length; i++) {
+        const code = coordinates.charCodeAt(i);
+        const value = code <= 57 ? code - 48 : code - 65;
+        // Indice pari = posizione dispari (1, 3, 5, ...)
+        sum += i % 2 === 0 ? CIN_ODD_VALUES[value] : value;
+    }
+    return String.fromCharCode(65 + (sum % 26));
+}
+
 /**
  * Validates an IBAN.
  * @param {string} iban The IBAN to validate.
@@ -35,6 +57,11 @@ export function validateIban(iban) {
 
     if (cleanIban.length < 4) {
         return { isValid: false, error: 'IBAN troppo corto' };
+    }
+
+    // Altri simboli farebbero fallire la conversione in BigInt
+    if (!/^[A-Z0-9]+$/.test(cleanIban)) {
+        return { isValid: false, error: "L'IBAN può contenere solo lettere e cifre" };
     }
 
     const countryCode = cleanIban.substring(0, 2);
@@ -60,6 +87,10 @@ export function validateIban(iban) {
 
     if (!isValidChecksum) {
         return { isValid: false, error: 'Cifre di controllo non valide (checksum fallito)' };
+    }
+
+    if (CIN_COUNTRIES.includes(countryCode) && cleanIban[4] !== calculateCin(cleanIban.substring(5))) {
+        return { isValid: false, error: 'CIN non valido: la lettera dopo le cifre di controllo non corrisponde ad ABI, CAB e conto' };
     }
 
     return { isValid: true, error: null };
@@ -108,6 +139,10 @@ export function generateIban(countryCode) {
             }
         }
     });
+
+    if (CIN_COUNTRIES.includes(countryCode)) {
+        bban = calculateCin(bban.substring(1)) + bban.substring(1);
+    }
 
     const checkDigits = calculateCheckDigits(countryCode, bban);
     return countryCode + checkDigits + bban;
