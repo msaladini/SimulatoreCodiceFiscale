@@ -219,7 +219,7 @@
 
 .location-item.no-results {
   cursor: default;
-  color: #999;
+  color: var(--text-light);
   font-style: italic;
   text-align: center;
 }

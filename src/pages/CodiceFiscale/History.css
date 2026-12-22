@@ -70,7 +70,7 @@
 .empty-state {
   text-align: center;
   padding: 3rem 1rem;
-  color: #999;
+  color: var(--text-light);
 }
 
 .empty-state p {
@@ -79,7 +79,7 @@
 
 .text-small {
   font-size: var(--fs-sm);
-  color: #bbb;
+  color: var(--text-light);
 }
 
 .table-wrapper {
