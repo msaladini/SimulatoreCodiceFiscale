@@ -1,11 +1,16 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard';
-import { CopyToast } from '../../components/Toast/Toast';
+import Toast, { CopyToast } from '../../components/Toast/Toast';
 import './History.css';
+
+const MAX_VOCI = 50;
+const DURATA_ANNULLA = 10000; // millisecondi per ripensarci dopo aver azzerato lo storico
 
 export default function History({ calculations, onEdit }) {
     const [history, setHistory] = useState([]);
+    const [storicoAzzerato, setStoricoAzzerato] = useState(null); // voci recuperabili con "Annulla"
+    const timerAnnulla = useRef();
     const [esitoCopia, handleCopyToClipboard] = useCopyToClipboard();
     const isFirstRender = useRef(true);
     const navigate = useNavigate();
@@ -41,7 +46,7 @@ export default function History({ calculations, onEdit }) {
                     },
                     ...prev
                 ];
-                return newHistory.slice(0, 50); // Mantiene solo gli ultimi 50
+                return newHistory.slice(0, MAX_VOCI); // Mantiene solo gli ultimi calcoli
             });
         }
     }, [calculations]);
@@ -51,9 +56,21 @@ export default function History({ calculations, onEdit }) {
     };
 
     const handleClearAll = () => {
+        setStoricoAzzerato(history);
         setHistory([]);
         localStorage.removeItem('codiciFiscaliHistory');
+        clearTimeout(timerAnnulla.current);
+        timerAnnulla.current = setTimeout(() => setStoricoAzzerato(null), DURATA_ANNULLA);
     };
+
+    const handleAnnullaAzzera = () => {
+        clearTimeout(timerAnnulla.current);
+        // I codici calcolati nel frattempo restano in cima
+        setHistory(prev => [...prev, ...storicoAzzerato].slice(0, MAX_VOCI));
+        setStoricoAzzerato(null);
+    };
+
+    useEffect(() => () => clearTimeout(timerAnnulla.current), []);
 
     const calculateAge = (dataNascita) => {
         if (!dataNascita) return '-';
@@ -90,9 +107,9 @@ export default function History({ calculations, onEdit }) {
             <div className="history-header">
                 <h2>Storico</h2>
                 {history.length > 0 && (
-                    <button className="btn-clear" onClick={handleClearAll} title="Azzera lo storico">
-                        <span className="material-symbols-outlined">delete</span>
-                        AZZERA LO STORICO
+                    <button type="button" className="btn-clear" onClick={handleClearAll}>
+                        <span className="material-symbols-outlined" aria-hidden="true">delete</span>
+                        Azzera lo storico
                     </button>
                 )}
             </div>
@@ -173,6 +190,11 @@ export default function History({ calculations, onEdit }) {
                     </table>
                 </div>
             )}
+
+            <Toast visibile={storicoAzzerato !== null} className="undo-notification">
+                Storico azzerato
+                <button type="button" className="btn-undo" onClick={handleAnnullaAzzera}>Annulla</button>
+            </Toast>
 
             <CopyToast esito={esitoCopia}>✓ Codice copiato negli appunti!</CopyToast>
         </div>

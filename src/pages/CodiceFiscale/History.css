@@ -19,33 +19,52 @@
   font-size: var(--fs-lg);
 }
 
+/* Azione secondaria: diventa rossa solo quando ci si passa sopra */
 .btn-clear {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  padding: 0.5rem 1rem;
+  gap: 0.35rem;
+  padding: 0.4rem 0.6rem;
   font-size: var(--fs-sm);
-  font-weight: 600;
-  border-radius: 0.75rem;
+  font-weight: 500;
+  border-radius: 0.5rem;
   border: none;
-  background: #fee2e2;
-  color: #ef4444;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  cursor: pointer;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  background: transparent;
+  color: var(--text-light);
+  white-space: nowrap;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.btn-clear .material-symbols-outlined {
+  font-size: 1.15rem;
 }
 
 .btn-clear:hover {
-  background: #fecaca;
-  color: #dc2626;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 10px rgba(239, 68, 68, 0.15);
+  background: #fee2e2;
+  color: #b91c1c;
+  opacity: 1;
 }
 
-.btn-clear:active {
-  transform: translateY(0);
+/* Più in alto della notifica di copia, che può comparire insieme a questa */
+.undo-notification {
+  bottom: 5.5rem;
+  width: max-content;
+  padding: 0.5rem 0.6rem 0.5rem 1.5rem;
+}
+
+.btn-undo {
+  padding: 0.4rem 0.9rem;
+  border: none;
+  border-radius: 2rem;
+  background: rgba(255, 255, 255, 0.15);
+  color: white;
+  font-size: var(--fs-base);
+  font-weight: 600;
+}
+
+.btn-undo:hover {
+  background: rgba(255, 255, 255, 0.28);
+  opacity: 1;
 }
 
 .empty-state {
@@ -237,17 +256,6 @@
   .history-table th,
   .history-table td {
     padding: 0.5rem;
-  }
-
-  .history-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1rem;
-  }
-
-  .btn-clear {
-    align-self: stretch;
-    text-align: center;
   }
 }
 
