@@ -1,4 +1,5 @@
 import { IBAN_COUNTRIES } from './ibanData';
+import { nomePaese } from './nomiPaesi';
 
 /**
  * Calculates the IBAN check digits according to ISO 7064 MOD 97-10.
@@ -55,13 +56,13 @@ export function calculateCin(coordinates) {
 export function validateIban(iban) {
     const cleanIban = iban.replace(/\s+/g, '').toUpperCase();
 
-    if (cleanIban.length < 4) {
-        return { isValid: false, error: 'IBAN troppo corto' };
+    // Altri simboli farebbero fallire la conversione in BigInt
+    if (!/^[A-Z0-9]*$/.test(cleanIban)) {
+        return { isValid: false, error: "L'IBAN può contenere solo lettere e cifre" };
     }
 
-    // Altri simboli farebbero fallire la conversione in BigInt
-    if (!/^[A-Z0-9]+$/.test(cleanIban)) {
-        return { isValid: false, error: "L'IBAN può contenere solo lettere e cifre" };
+    if (cleanIban.length < 4) {
+        return { isValid: false, error: 'IBAN troppo corto' };
     }
 
     const countryCode = cleanIban.substring(0, 2);
@@ -72,7 +73,7 @@ export function validateIban(iban) {
     }
 
     if (cleanIban.length !== country.length) {
-        return { isValid: false, error: `L'IBAN per ${country.name} deve essere di ${country.length} caratteri` };
+        return { isValid: false, error: `Un IBAN di questo paese (${nomePaese(country)}) deve essere di ${country.length} caratteri` };
     }
 
     // Check digits validation

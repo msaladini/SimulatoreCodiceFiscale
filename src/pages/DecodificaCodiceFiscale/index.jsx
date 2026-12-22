@@ -64,7 +64,7 @@ function DecodificaCodiceFiscale() {
                 <header className="dec-card-header">
                     <span className="material-symbols-outlined header-icon">manage_search</span>
                     <div className="header-text">
-                        <h2>Decodifica Codice Fiscale</h2>
+                        <h2>Verifica e leggi un codice</h2>
                         <p>Inserisci un codice fiscale per verificarlo e leggerne sesso, data e luogo di nascita.</p>
                     </div>
                 </header>

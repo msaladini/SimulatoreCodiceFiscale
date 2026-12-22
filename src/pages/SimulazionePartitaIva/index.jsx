@@ -21,19 +21,13 @@ function SimulazionePartitaIva() {
     const handleInputChange = (e) => {
         const value = e.target.value.replace(/\s+/g, '') // Keep spaces removed
         
-        // Prevent typing non-numeric characters if desired, but validation handles it too
-        // It's a good user experience to just type the value and see validation
         setPiInput(value)
 
-        if (value.length >= 11) {
-            setValidationResult(validatePartitaIva(value))
-        } else if (value.length > 0) {
-            // Technically invalid when length > 0 and < 11, but maybe we just show empty check until 11 characters,
-            // or we show error if it contains non-numeric. Let's use the explicit validatePartitaIva result or show partial text.
-            const result = validatePartitaIva(value)
-            setValidationResult(result)
-        } else {
+        // Mentre si digita non si mostra ancora l'errore di lunghezza; i caratteri non numerici si segnalano subito
+        if (value.length < 11 && /^\d*$/.test(value)) {
             setValidationResult({ isValid: null, error: null })
+        } else {
+            setValidationResult(validatePartitaIva(value))
         }
     }
 
@@ -43,8 +37,8 @@ function SimulazionePartitaIva() {
                 <header className="piva-card-header">
                     <span className="material-symbols-outlined header-icon">receipt_long</span>
                     <div className="header-text">
-                        <h2>Simulatore Partita IVA</h2>
-                        <p>Genera e convalida Partite IVA italiane basate sull'algoritmo ufficiale (Formula di Luhn).</p>
+                        <h2>Genera o verifica una Partita IVA</h2>
+                        <p>Partite IVA italiane di test, basate sull'algoritmo ufficiale (Formula di Luhn).</p>
                     </div>
                 </header>
 
@@ -76,7 +70,7 @@ function SimulazionePartitaIva() {
                             value={piInput}
                             onChange={handleInputChange}
                             onFocus={(e) => e.target.select()}
-                            placeholder="ESEMPIO: 04674670966"
+                            placeholder="ESEMPIO: 04674670965"
                             className={`piva-text-input ${validationResult.isValid === true ? 'valid' : validationResult.isValid === false ? 'invalid' : ''}`}
                             spellCheck="false"
                             autoCorrect="off"

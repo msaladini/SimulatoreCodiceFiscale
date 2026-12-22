@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { Routes, Route, Link, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar/Navbar'
 import Home from './pages/Home'
@@ -19,9 +19,24 @@ const PAGE_TITLES = {
   '/privacy': 'Privacy',
 }
 
+// Titolo della scheda del browser: prima il nome dello strumento, perché le schede strette tagliano la fine.
+// Per la home (e gli indirizzi sconosciuti) vale quello di index.html
+const TITOLO_SITO = document.title
+const TAB_TITLES = {
+  '/calcolo-codice-fiscale': 'Codice Fiscale - Calcolo e generazione di test',
+  '/decodifica-codice-fiscale': 'Decodifica Codice Fiscale',
+  '/iban': 'IBAN - Generazione e verifica',
+  '/partita-iva': 'Partita IVA - Generazione e verifica',
+  '/privacy': 'Privacy - Simulatore Codice Fiscale',
+}
+
 function App() {
   const { pathname } = useLocation()
   const title = PAGE_TITLES[pathname] ?? PAGE_TITLES['/'];
+
+  useEffect(() => {
+    document.title = TAB_TITLES[pathname] ?? TITOLO_SITO
+  }, [pathname])
 
   return (
     <div className="app-wrapper">

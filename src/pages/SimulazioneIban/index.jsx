@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { IBAN_COUNTRIES } from './ibanData'
 import { generateIban, validateIban, breakdownBban } from './ibanUtils'
+import { nomePaese } from './nomiPaesi'
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard'
 import { CopyToast } from '../../components/Toast/Toast'
 import './SimulazioneIban.css'
@@ -18,7 +19,7 @@ function SimulazioneIban() {
         if (filterType === 'sepa') return country.sepa
         if (filterType === 'non-sepa') return !country.sepa
         return true
-    })
+    }).sort((a, b) => nomePaese(a).localeCompare(nomePaese(b), 'it'))
 
     const copyToClipboard = (text) => copia(text.replace(/\s+/g, ''))
 
@@ -60,10 +61,13 @@ function SimulazioneIban() {
             }
         }
 
-        if (value.length >= 4) {
-            setValidationResult(validateIban(value))
-        } else {
+        // Mentre si digita non si mostra ancora l'errore di lunghezza; simboli e paese sconosciuto si segnalano subito
+        const paese = IBAN_COUNTRIES.find(c => c.code === value.substring(0, 2))
+        const incompleto = value.length < 4 || (paese && value.length < paese.length)
+        if (incompleto && /^[A-Z0-9]*$/.test(value)) {
             setValidationResult({ isValid: null, error: null })
+        } else {
+            setValidationResult(validateIban(value))
         }
     }
 
@@ -73,8 +77,8 @@ function SimulazioneIban() {
                 <header className="iban-card-header">
                     <span className="material-symbols-outlined header-icon">account_balance</span>
                     <div className="header-text">
-                        <h2>Simulatore Codici IBAN</h2>
-                        <p>Genera e convalida codici IBAN conformi allo standard ISO 13616.</p>
+                        <h2>Genera o verifica un IBAN</h2>
+                        <p>Codici IBAN di test conformi allo standard ISO 13616.</p>
                     </div>
                 </header>
 
@@ -148,7 +152,7 @@ function SimulazioneIban() {
                         >
                             {filteredCountries.map(country => (
                                 <option key={country.code} value={country.code}>
-                                    {country.name} ({country.code})
+                                    {nomePaese(country)} ({country.code})
                                 </option>
                             ))}
                         </select>
@@ -216,7 +220,7 @@ function SimulazioneIban() {
                         <div className="details-vertical">
                             <div className="detail-item">
                                 <span className="detail-label">Paese</span>
-                                <span className="detail-value">{selectedCountry.name} ({ibanInput.substring(0, 2)})</span>
+                                <span className="detail-value">{nomePaese(selectedCountry)} ({ibanInput.substring(0, 2)})</span>
                             </div>
                             <div className="detail-item">
                                 <span className="detail-label">Check Digits</span>

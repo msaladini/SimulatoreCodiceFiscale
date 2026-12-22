@@ -345,8 +345,8 @@ export default function Form({ onCalcolo, recentCalculations, initialData }) {
             <header className="cf-card-header">
                 <span className="material-symbols-outlined header-icon">badge</span>
                 <div className="header-text">
-                    <h2>Calcolo Codice Fiscale</h2>
-                    <p>Inserisci i tuoi dati per calcolare il Codice Fiscale, oppure genera un codice casuale.</p>
+                    <h2>Calcola o genera un codice</h2>
+                    <p>Inserisci i dati anagrafici per calcolare il codice fiscale, oppure genera un codice casuale.</p>
                 </div>
             </header>
 
